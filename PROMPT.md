@@ -3,23 +3,26 @@
 ## 推荐：Fixed Dashboard
 
 ```text
-╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS                 OBS 07-14 · 21:07 ─╮
-│ ENV research · PY 3.13.5       VCS BRANCH main +2 ~1 ?1          ● READY │
-╰─ LOC ~/Projects/hk-state-system/src ────────────────────────╯
+╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · OBS 07-15 · 11:46 ─╮
+│ INSTRUMENT CONDA research · PY 3.13.5                     OBSERVATION CELL │
+│ ◆ EVIDENCE BRANCH main +2 ~1 ?1                       ΔT 4.8s · ● READY │
+╰─ LOC ~/Projects/hk-state-system/src ───────────────────── MANUAL CHANNEL ─╯
 
 [ INPUT ] ❯ python analysis.py --input prices.parquet --window 20
 ```
 
-顶部三行由 tmux 状态栏绘制，不属于 shell 输出，因此不会在每条命令后复制。`LOC`、环境/工具链与 `VCS` 在每次出现 prompt 前刷新；Codex/Claude 前台进程由 tmux 定时刷新。
+顶部四行由 tmux 状态栏绘制，不属于 shell 输出，因此不会在每条命令后复制。`LOC`、环境/工具链与 `VCS` 在每次出现 prompt 前刷新；tmux 定时刷新只负责重绘时钟和现有字段。
 
 状态含义：
 
 | 标记 | 内容 |
 |---|---|
 | `LOC` | 当前工作目录（空间坐标），HOME 压缩为 `~` |
-| `ENV` / `VENV` | 非 base Conda 环境或 Python virtualenv |
+| `JD` | 132 列以上显示的 UTC 儒略日期，随 tmux 状态刷新实时换算 |
+| `INSTRUMENT` | 当前命名环境和项目工具链 |
+| `EVIDENCE` | Git 与上一条命令的可复核证据 |
+| `CONDA` / `VENV` | Conda 环境（包括 base）或 Python virtualenv；Conda 后优先显示对应 Python |
 | `PY`, `NODE`, `RS`, `GO` | 当前项目检测到的语言工具链版本 |
-| `LINK CODEX` / `LINK CLAUDE` | 当前 pane 正运行的智能协作 CLI |
 | `BRANCH` / `DETACHED` | Git 分支或 detached commit |
 | `REBASING`, `MERGING` 等 | 当前 Git 操作 |
 | `+ ~ ? - » !` | staged、modified、untracked、deleted、renamed、conflicted 计数 |
@@ -28,8 +31,9 @@
 | `EXIT n` | 上一条命令非零退出，不等同于系统故障 |
 | `READY` | 当前 pane 可以接受输入 |
 | `ARCHIVE // MEMORY TRACE` | 当前 pane 正处于 tmux 历史/复制模式 |
+| `MANUAL CHANNEL` | 命令与最终判断由操作员发出 |
 
-`base` 环境默认不显示；这避免一个永久存在、信息量很低的标签占用顶部空间。命名环境仍显示为 `ENV research`。
+Conda 环境明确显示为 `CONDA name · PY x.y.z`；窄屏仍优先保留环境名和 Python，只截断较低优先级工具链。
 
 启用：
 
@@ -39,6 +43,8 @@ exec zsh
 ```
 
 完整说明与滚屏差异见 `DASHBOARD.md`。
+
+Shell 层只在 Ghostty 或 LUNI 自己的隔离 tmux server 内启用；macOS Terminal.app、IDE 与 SSH 保留各自原生 prompt 和输入样式。
 
 ## Classic Profile
 

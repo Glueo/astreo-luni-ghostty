@@ -1,4 +1,4 @@
-# Astreo / LUNI — package validation entry · profile 2.6.1
+# Astreo / LUNI — package validation entry · profile 2.7.0
 # Load every distributed profile layer once in one Ghostty parser invocation.
 
 config-file = astreo-luni/profiles/common.ghostty

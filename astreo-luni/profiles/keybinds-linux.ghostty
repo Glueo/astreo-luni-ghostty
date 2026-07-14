@@ -1,4 +1,4 @@
-# ASTREO / LUNI · Linux / GTK keybindings · 2.6.1
+# ASTREO / LUNI · Linux / GTK keybindings · 2.7.0
 
 # Linux global keybindings are compositor-dependent and Ghostty's `global:`
 # prefix is macOS-only, so the facility console shortcut is application-local.

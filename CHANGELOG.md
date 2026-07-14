@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.7.0
+
+- 将固定状态层改为四行完整观测舱：身份顶轨、INSTRUMENT、EVIDENCE 和 LOC/MANUAL CHANNEL 底轨。
+- 移除百分比分区、align 区域和依赖裁切的硬编码长横线；使用 tmux `R` 重复格式、显示宽度与整数运算生成精确全宽边框。
+- 新增 112/82/52 列响应式层级，并以 52–160 列、超长环境/分支/路径完成原生渲染回归。
+- 移除 Codex/Claude 工具专属状态，让主题保持为独立、稳定的 ASTREO/LUNI 深空设施界面。
+- 使用 `destroy-unattached on` 与 `exit-empty on` 原生管理隔离 session，显式清除旧 detach hook。
+- 新增 `luni-session-cleanup.sh`，仅回收 detached 的 `workcell-*`，并在安装升级和新终端启动前执行。
+- launcher 每次显式 source 当前 dashboard 配置，修复已有 tmux server 忽略新版 `-f` 配置的问题。
+- 诊断脚本现在报告活动/遗留 session；自检验证多宽度闭合、底轨和 session 生命周期行为。
+- Ghostty 命令面板和 Quick Terminal 进一步采用设施观测、校准、输入封闭与系统参数语义。
+- 132 列以上增加由 tmux 内建 epoch 算术每秒换算的六位 UTC 儒略日期，不引入外部轮询进程。
+- 将 Starship、dashboard bridge 与 LUNI 语法着色限定在 Ghostty/LUNI tmux 内，macOS Terminal.app 与其他终端恢复原生 shell 外观。
+- 窄档单 pane 改为 `OBS CELL`，分屏后才显示有定位意义的 `CELL n`；同时恢复上一条命令状态码和 `● READY` 文案。
+- 统一响应式标签语义，仅使用 `INSTRUMENT→INST`、`EVIDENCE→EVID`、`MANUAL CHANNEL→MAN CH` 的同源缩写，并把释放空间用于 Git state 与更长 LOC。
+- Conda 上下文改为 `CONDA name · PY version`，包括 base，窄档也优先保留环境名与 Python。
+
 ## 2.6.1
 
 - 恢复三行闭合观测舱，让固定状态与滚动历史保持明确边界。

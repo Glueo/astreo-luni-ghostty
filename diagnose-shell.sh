@@ -61,6 +61,14 @@ else
   warn 'fixed-dashboard bridge missing (only required for --fixed-dashboard)'
 fi
 
+if [ -x "$config_home/astreo-luni/luni-session-cleanup.sh" ]; then
+  ok 'detached-workcell cleanup helper installed'
+elif [ -e "$config_home/astreo-luni/luni-session-cleanup.sh" ]; then
+  fail 'detached-workcell cleanup helper is not executable'
+else
+  warn 'detached-workcell cleanup helper missing (required after upgrading old sessions)'
+fi
+
 start_marker='# >>> Astreo / LUNI shell >>>'
 end_marker='# <<< Astreo / LUNI shell <<<'
 if [ -r "$zshrc" ]; then
@@ -104,29 +112,53 @@ if [ "$fixed_dashboard" -eq 1 ]; then
     tmux -V 2>/dev/null
     if [ -r "$dashboard_conf" ]; then
       ok "dashboard config: $dashboard_conf"
-      if grep -Fq 'kill-session -t #{session_id}' "$dashboard_conf"; then
-        fail 'dashboard still contains the unsafe empty-target detach hook'
-      elif grep -Fq '#{hook_session}' "$dashboard_conf"; then
-        ok 'dashboard detach cleanup uses an explicit hook target'
+      if grep -Fq 'set -g destroy-unattached on' "$dashboard_conf" \
+        && grep -Fq 'set-hook -gu client-detached' "$dashboard_conf"; then
+        ok 'dashboard uses native last-client session cleanup and clears the legacy hook'
+      elif grep -Fq 'kill-session' "$dashboard_conf"; then
+        fail 'dashboard still contains manual detach-time session killing'
       else
-        warn 'dashboard has no recognizable detached-session cleanup target'
+        fail 'dashboard has no recognizable native session cleanup policy'
       fi
       check_socket="luni-diagnose-$$"
-      tmux -L "$check_socket" -f /dev/null new-session -d -s check >/dev/null 2>&1
-      if tmux -L "$check_socket" source-file "$dashboard_conf" >/dev/null 2>&1; then
+      check_log=$(mktemp "${TMPDIR:-/tmp}/luni-diagnose-tmux.XXXXXX")
+      if { tmux -L "$check_socket" -f /dev/null new-session -d -s check \
+        && tmux -L "$check_socket" set-option -t check destroy-unattached off \
+        && tmux -L "$check_socket" source-file "$dashboard_conf"; } >"$check_log" 2>&1; then
         status_rows=$(tmux -L "$check_socket" show-options -gv status 2>/dev/null || true)
         status_position=$(tmux -L "$check_socket" show-options -gv status-position 2>/dev/null || true)
-        if [ "$status_rows" = "3" ] && [ "$status_position" = "top" ]; then
-          ok 'native tmux parse: three fixed rows at top'
+        destroy_unattached=$(tmux -L "$check_socket" show-options -gv destroy-unattached 2>/dev/null || true)
+        if [ "$status_rows" = "4" ] && [ "$status_position" = "top" ] \
+          && [ "$destroy_unattached" = "on" ]; then
+          ok 'native tmux parse: four-row closed chamber with native cleanup'
         else
-          fail "tmux loaded dashboard with status=$status_rows position=$status_position"
+          fail "tmux loaded dashboard with status=$status_rows position=$status_position destroy-unattached=$destroy_unattached"
         fi
+      elif grep -Fq 'Operation not permitted' "$check_log"; then
+        warn 'sandbox denied the temporary tmux validation socket; installed config was not rejected'
       else
         fail 'tmux rejected the dashboard configuration'
+        sed -n '1,40p' "$check_log"
       fi
       tmux -L "$check_socket" kill-server >/dev/null 2>&1 || true
+      rm -f "$check_log"
     else
       fail "missing $dashboard_conf"
+    fi
+
+    if tmux -L astreo-luni has-session >/dev/null 2>&1; then
+      session_report=$(tmux -L astreo-luni list-sessions -F '#{session_name} #{session_attached} #{t:session_created}' 2>/dev/null || true)
+      session_total=$(printf '%s\n' "$session_report" | awk 'NF { count++ } END { print count+0 }')
+      detached_total=$(printf '%s\n' "$session_report" | awk '$2 == 0 { count++ } END { print count+0 }')
+      printf '%s\n' "$session_report" | sed 's/^/      session: /'
+      ok "isolated server reports $session_total session(s)"
+      if [ "$detached_total" -eq 0 ]; then
+        ok 'no detached LUNI workcell sessions remain'
+      else
+        warn "$detached_total detached LUNI workcell session(s) remain; rerun install-shell.sh or the cleanup helper"
+      fi
+    else
+      ok 'isolated LUNI server is not running; no orphan sessions exist'
     fi
   else
     fail 'tmux not found; fixed dashboard cannot start'

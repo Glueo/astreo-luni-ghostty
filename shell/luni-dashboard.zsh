@@ -1,4 +1,4 @@
-# Astreo / LUNI fixed dashboard bridge · 2.6.1
+# Astreo / LUNI fixed dashboard bridge · 2.7.0
 # Loaded by the managed ~/.zshrc block only when --fixed-dashboard is selected.
 
 [[ -o interactive ]] || return 0
@@ -24,10 +24,18 @@ if [[ -z ${TMUX:-} && ${TERM_PROGRAM:-} == ghostty && -t 0 && -t 1 \
     typeset _luni_tty_id="${TTY:t}"
     [[ -n $_luni_tty_id ]] || _luni_tty_id="tty"
     _luni_tty_id="${_luni_tty_id//[^A-Za-z0-9_-]/-}"
+    typeset _luni_session="workcell-${_luni_tty_id}-$$-${RANDOM}"
     export LUNI_DASHBOARD_CONFIG="$_LUNI_DASHBOARD_HOME/luni-dashboard.conf"
-    exec tmux -L astreo-luni \
-      -f "$LUNI_DASHBOARD_CONFIG" \
-      new-session -s "workcell-$_luni_tty_id-$$" -c "$PWD"
+    if [[ -x "$_LUNI_DASHBOARD_HOME/luni-session-cleanup.sh" ]]; then
+      command "$_LUNI_DASHBOARD_HOME/luni-session-cleanup.sh" astreo-luni
+    fi
+    # -f is only read when a tmux server first starts. Use an explicit command
+    # queue so every new Ghostty workcell reloads the current configuration,
+    # even when another LUNI session already owns the isolated socket.
+    exec tmux -L astreo-luni -f /dev/null \
+      start-server \; \
+      source-file "$LUNI_DASHBOARD_CONFIG" \; \
+      new-session -s "$_luni_session" -c "$PWD"
   fi
 fi
 
@@ -186,18 +194,26 @@ _luni_dashboard_location() {
 }
 
 _luni_dashboard_runtime() {
-  local project_root="$1" runtime_base='ZSH' runtime_env='' runtime_tools='' runtime_head=''
+  local project_root="$1" runtime_base='ZSH' runtime_env='' runtime_env_short='' runtime_tools='' runtime_head=''
+  local runtime_context='' runtime_context_short=''
   local version='' python_cmd='' cache_key='' project_markers=''
   local -a tools
 
   [[ -n ${SSH_CONNECTION:-} ]] && runtime_base="ZSH · SSH ${HOST%%.*}"
 
-  if [[ -n ${CONDA_DEFAULT_ENV:-} && ${CONDA_DEFAULT_ENV} != base ]]; then
-    runtime_env="ENV ${CONDA_DEFAULT_ENV}"
+  if [[ -n ${CONDA_DEFAULT_ENV:-} ]]; then
+    runtime_env="CONDA ${CONDA_DEFAULT_ENV}"
+    runtime_env_short="${CONDA_DEFAULT_ENV}"
+    (( ${#runtime_env_short} > 8 )) && runtime_env_short="${runtime_env_short[1,7]}…"
+    runtime_env_short="CONDA $runtime_env_short"
   elif [[ -n ${VIRTUAL_ENV:-} ]]; then
     runtime_env="VENV ${VIRTUAL_ENV:t}"
+    runtime_env_short="${VIRTUAL_ENV:t}"
+    (( ${#runtime_env_short} > 8 )) && runtime_env_short="${runtime_env_short[1,7]}…"
+    runtime_env_short="VENV $runtime_env_short"
   elif [[ -n ${DIRENV_FILE:-} ]]; then
     runtime_env='ENVRC LOADED'
+    runtime_env_short="$runtime_env"
   fi
 
   if (( $+commands[python] )); then python_cmd="$commands[python]"
@@ -245,10 +261,29 @@ _luni_dashboard_runtime() {
   runtime_head="$runtime_base"
   [[ -n $runtime_env ]] && runtime_head="$runtime_head · $runtime_env"
   (( ${#runtime_head} > 28 )) && runtime_head="${runtime_head[1,27]}…"
+  if [[ -n $runtime_env && -n $runtime_tools ]]; then
+    runtime_context="$runtime_env · $runtime_tools"
+    if [[ $runtime_env == CONDA\ * && $runtime_tools == PY\ * ]]; then
+      runtime_context_short="$runtime_env_short · ${runtime_tools%% · *}"
+    else
+      runtime_context_short="$runtime_env_short"
+    fi
+  elif [[ -n $runtime_env ]]; then
+    runtime_context="$runtime_env"
+    runtime_context_short="$runtime_env_short"
+  elif [[ -n $runtime_tools ]]; then
+    runtime_context="TOOLS $runtime_tools"
+    runtime_context_short="$runtime_tools"
+  else
+    runtime_context='LOCAL INSTRUMENT'
+    runtime_context_short='LOCAL'
+  fi
   _luni_dashboard_set @luni_runtime_base "$runtime_base"
   _luni_dashboard_set @luni_runtime_env "$runtime_env"
   _luni_dashboard_set @luni_runtime_head "$runtime_head"
   _luni_dashboard_set @luni_runtime_tools "$runtime_tools"
+  _luni_dashboard_set @luni_context_full "$runtime_context"
+  _luni_dashboard_set @luni_context_short "$runtime_context_short"
 }
 
 _luni_dashboard_update() {
@@ -269,6 +304,7 @@ _luni_dashboard_update() {
   _luni_dashboard_runtime "$project_root"
 
   code=${STARSHIP_CMD_STATUS:-0}
+  _luni_dashboard_set @luni_status "$code"
   if (( code == 0 )); then
     _luni_dashboard_set @luni_exit ''
   else

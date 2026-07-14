@@ -1,4 +1,4 @@
-# Astreo / LUNI interactive Zsh layer · 2.6.1
+# Astreo / LUNI interactive Zsh layer · 2.7.0
 # Sourced at the END of ~/.zshrc by install-shell.sh.
 # It styles command structure while leaving ordinary positional arguments quiet.
 

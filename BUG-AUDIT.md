@@ -42,6 +42,10 @@
 38. **LOC 与身份/时间抢占同一行**：LOC 改用独立第三轨和 full/medium/short 路径模型，优先保留仓库与当前目录。
 39. **多区动态内容在中心对齐处相互覆盖**：三行改用 tmux 百分比 `width` 区域，runtime、VCS、耗时和 READY 各自裁切，不再互相覆写。
 40. **常驻 `SYS ZSH` 对非 shell 专业用户无决策价值**：左区改为实际环境/工具链，并在 Codex/Claude 运行时转为智能协作通道。
+41. **百分比分区仍会吞掉右上角和右下角**：2.6.1 把闭合字符放在百分比区域末列，取整、动态字段和 Unicode 宽度会让 `╮/╯` 成为首要裁切对象；2.7.0 改为固定左右片段，并以实际 `window_width` 计算重复 cell。
+42. **LOC 底轨只是一段等待裁切的硬编码横线**：2.7.0 增加独立第四行，底轨由精确重复格式生成，LOC 与 `MANUAL CHANNEL` 之间始终存在真实连续边框。
+43. **工具专属状态增加复杂度却不能可靠识别包装进程**：Codex/Claude 可能在 tmux 中显示为 `node` 或 shim；2.7.0 移除全部工具专属分支，让终端人格只依赖 ASTREO/LUNI 自身结构。
+44. **唯一 session 名仍会积累 detached 孤儿**：`-f` 只在 tmux server 首次启动时读取，旧 hook 可能长期驻留；2.7.0 每次 launcher 显式 source 配置，使用 `destroy-unattached on`，并安全清扫 detached 的 `workcell-*`。
 
 ## 构建环境已执行的验证
 
@@ -57,8 +61,10 @@
 - Ghostty 安装器保留用户自建 `profiles/` 与 `assets/`；
 - Ghostty 与 Shell 安装器重复运行两次均只保留一个托管块；
 - 不平衡标记时安装器退出，原文件及目标 XDG 目录不被修改。
-- 固定 dashboard 存在两项 `status-format[]`、顶部两行布局、pane 级状态字段与独立 socket guard；
-- tmux 可用时，在临时 socket 中原生 source 配置并读取 `status=2`、`status-position=top`。
+- 固定 dashboard 存在四项 `status-format[]`、完整顶/底轨、pane 级状态字段与独立 socket guard；
+- tmux 可用时，在临时 socket 中原生 source 配置并读取 `status=4`、`status-position=top` 与 `destroy-unattached=on`；
+- 对 52、64、72、82、90、112、120、160 列注入超长环境、Git 和 LOC，逐行验证显示 cell 数、四角和侧壁；
+- 原生验证旧 orphan sweep 只删除 detached `workcell-*`，并确认未来 detached session 由 tmux 自动销毁。
 
 ## 原生运行边界
 
@@ -72,4 +78,4 @@
 
 2.4.2 已在 macOS Python 3.9.6 上验证 pip 内置 `tomli`，并使用 Ghostty 1.3.1 的 `/Applications/Ghostty.app` 实际二进制对 universal、macOS、Linux 三个入口完成 `+validate-config` 原生验证。完整结果见 `SELF-CHECK-REPORT.md`。
 
-2.5.0 同时完成固定状态 hook、Git/Python 场景、终端 profile 自动回退、Miniconda 后安装迁移与 Python 3.9 零依赖读取回归。构建机尚未安装 tmux，因此 tmux 二进制原生 parse 留给 `--install-deps` 后的第二次 `self-check.sh`；静态结构依据当前 tmux 官方 `status`、`status-position`、`status-format[]` 与 pane user option 语法实现。
+2.7.0 已在 tmux 3.7b 上完成四行状态格式、多宽度闭合渲染、旧孤儿清扫与原生 `destroy-unattached` 生命周期验证。

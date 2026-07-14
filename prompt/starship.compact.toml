@@ -1,6 +1,6 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-# ASTREO / LUNI · compact prompt · 2.6.1
+# ASTREO / LUNI · compact prompt · 2.7.0
 # Fewer modules, but workdir/state/input remain separate.
 add_newline = true
 scan_timeout = 30

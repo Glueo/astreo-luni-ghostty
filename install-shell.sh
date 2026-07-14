@@ -19,7 +19,7 @@ Usage: ./install-shell.sh [options]
   --install-deps       On macOS, install required Homebrew dependencies. With
                        --fixed-dashboard this also installs tmux.
   --keep-conda-prompt  Do not change Conda's changeps1 setting.
-  --fixed-dashboard    Pin a personalized three-row LUNI dashboard at the top.
+  --fixed-dashboard    Pin a personalized four-row LUNI chamber at the top.
   --classic-prompt     Keep the full repeating research-workcell prompt.
   --compact-prompt     Install the reduced prompt instead of the research-workcell prompt.
   -h, --help           Show this help.
@@ -168,23 +168,31 @@ cp "$prompt_src" "$starship_dst"
 cp "$src_dir/prompt/starship.toml" "$astreo_home/starship.classic.toml"
 cp "$src_dir/shell/luni-zsh.zsh" "$astreo_home/luni-zsh.zsh"
 cp "$src_dir/shell/luni-dashboard.zsh" "$astreo_home/luni-dashboard.zsh"
+cp "$src_dir/shell/luni-session-cleanup.sh" "$astreo_home/luni-session-cleanup.sh"
+chmod +x "$astreo_home/luni-session-cleanup.sh"
 cp "$src_dir/tmux/luni-dashboard.conf" "$astreo_home/luni-dashboard.conf"
 printf 'Installed Starship profile (%s): %s\n' "$prompt_profile" "$starship_dst"
 printf 'Installed Zsh syntax profile: %s\n' "$astreo_home/luni-zsh.zsh"
 printf 'Installed fixed-dashboard layer: %s\n' "$astreo_home/luni-dashboard.conf"
 
-# When upgrading from inside an existing isolated workcell, apply the corrected
-# config immediately and leave copy mode. A fresh top-level terminal will still
-# use the unique-session launcher installed below.
+# Reload an already-running isolated server from any shell. tmux only reads -f
+# when a server first starts, so an explicit source is required for upgrades.
+# The cleanup helper removes only detached legacy workcell-* sessions; attached
+# terminals remain untouched.
+if command -v tmux >/dev/null 2>&1 && tmux -L astreo-luni has-session >/dev/null 2>&1; then
+  if tmux -L astreo-luni source-file "$astreo_home/luni-dashboard.conf" 2>/dev/null; then
+    "$astreo_home/luni-session-cleanup.sh" astreo-luni
+    printf 'Refreshed the running LUNI server and pruned detached legacy workcells.\n'
+  else
+    printf 'WARN could not refresh the running LUNI server; open a new Ghostty tab after installation.\n'
+  fi
+fi
+
 case "${TMUX:-}" in
   */astreo-luni,*)
-    if tmux source-file "$astreo_home/luni-dashboard.conf" 2>/dev/null; then
-      if [ "$(tmux display-message -p '#{pane_in_mode}' 2>/dev/null || printf 0)" = "1" ]; then
-        tmux send-keys -X cancel 2>/dev/null || true
-      fi
-      printf 'Refreshed the active LUNI dashboard and restored input mode.\n'
-    else
-      printf 'WARN could not refresh the active LUNI dashboard; open a new Ghostty tab after installation.\n'
+    if [ "$(tmux display-message -p '#{pane_in_mode}' 2>/dev/null || printf 0)" = "1" ]; then
+      tmux send-keys -X cancel 2>/dev/null || true
+      printf 'Restored the active LUNI workcell to input mode.\n'
     fi
     ;;
 esac
@@ -208,49 +216,60 @@ awk '
 ' "$zshrc" > "$tmp"
 
 # Keep this block last: zsh-syntax-highlighting installs ZLE hooks and should be
-# initialized after Conda, completion frameworks, and other ZLE plugins.
+# initialized after Conda, completion frameworks, and other ZLE plugins. LUNI
+# is intentionally scoped to Ghostty (or its isolated tmux server), so Terminal,
+# IDE terminals, SSH, and other Zsh sessions retain their native shell setup.
 awk '{ line[NR]=$0 } END { n=NR; while (n>0 && line[n] ~ /^[[:space:]]*$/) n--; for (i=1; i<=n; i++) print line[i] }' "$tmp" > "$trimmed"
 if [ "$prompt_profile" = "fixed" ]; then
   cat >> "$trimmed" <<'EOF_BLOCK'
 
 # >>> Astreo / LUNI shell >>>
-# Conda/frameworks load first. The small input-only prompt is selected only
-# where the isolated fixed dashboard can actually run; other terminals retain
-# the full classic profile rather than losing workdir/runtime context.
-export LUNI_FIXED_DASHBOARD=1
-typeset -g _LUNI_USE_FIXED_PROMPT=0
-if [[ ${LUNI_DASHBOARD_NO_AUTOSTART:-0} != 1 ]] && (( $+commands[tmux] )); then
-  if [[ -n ${TMUX:-} ]]; then
-    [[ ${TMUX%%,*} == */astreo-luni ]] && _LUNI_USE_FIXED_PROMPT=1
-  elif [[ ${TERM_PROGRAM:-} == ghostty ]]; then
-    _LUNI_USE_FIXED_PROMPT=1
+# Conda/frameworks load first. LUNI owns the shell only inside Ghostty or the
+# isolated LUNI tmux server; every other terminal keeps its original prompt.
+typeset -g _LUNI_SHELL_ACTIVE=0
+if [[ ${TERM_PROGRAM:-} == ghostty || ${TMUX:-} == */astreo-luni,* ]]; then
+  _LUNI_SHELL_ACTIVE=1
+fi
+if (( _LUNI_SHELL_ACTIVE )); then
+  export LUNI_FIXED_DASHBOARD=1
+  typeset -g _LUNI_USE_FIXED_PROMPT=0
+  if [[ ${LUNI_DASHBOARD_NO_AUTOSTART:-0} != 1 ]] && (( $+commands[tmux] )); then
+    if [[ -n ${TMUX:-} ]]; then
+      [[ ${TMUX:-} == */astreo-luni,* ]] && _LUNI_USE_FIXED_PROMPT=1
+    else
+      _LUNI_USE_FIXED_PROMPT=1
+    fi
   fi
-fi
-if (( _LUNI_USE_FIXED_PROMPT )); then
-  export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml"
+  if (( _LUNI_USE_FIXED_PROMPT )); then
+    export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml"
+  else
+    export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/starship.classic.toml"
+  fi
+  unset _LUNI_USE_FIXED_PROMPT
+  if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+  fi
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/luni-dashboard.zsh"
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/luni-zsh.zsh"
 else
-  export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/starship.classic.toml"
+  unset LUNI_FIXED_DASHBOARD
 fi
-unset _LUNI_USE_FIXED_PROMPT
-if (( $+commands[starship] )); then
-  eval "$(starship init zsh)"
-fi
-source "${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/luni-dashboard.zsh"
-source "${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/luni-zsh.zsh"
+unset _LUNI_SHELL_ACTIVE
 # <<< Astreo / LUNI shell <<<
 EOF_BLOCK
 else
   cat >> "$trimmed" <<'EOF_BLOCK'
 
 # >>> Astreo / LUNI shell >>>
-# Conda/frameworks load first, Starship owns PS1, and LUNI initializes the
-# syntax-highlighting layer last so command semantics remain visible.
-export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml"
-unset LUNI_FIXED_DASHBOARD
-if (( $+commands[starship] )); then
-  eval "$(starship init zsh)"
+# Classic/compact LUNI prompts are Ghostty profiles, not global Zsh skins.
+if [[ ${TERM_PROGRAM:-} == ghostty || ${TMUX:-} == */astreo-luni,* ]]; then
+  export STARSHIP_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml"
+  unset LUNI_FIXED_DASHBOARD
+  if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+  fi
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/luni-zsh.zsh"
 fi
-source "${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni/luni-zsh.zsh"
 # <<< Astreo / LUNI shell <<<
 EOF_BLOCK
 fi

@@ -1,7 +1,7 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-# ASTREO / LUNI · fixed-dashboard input channel · 2.6.1
-# Identity/context/VCS/LOC live in the pinned three-row tmux dashboard. The prompt
+# ASTREO / LUNI · fixed-dashboard input channel · 2.7.0
+# Identity/context/VCS/LOC live in the pinned four-row tmux chamber. The prompt
 # deliberately contains only the manual input channel, so telemetry is never
 # copied into scrollback after every command.
 

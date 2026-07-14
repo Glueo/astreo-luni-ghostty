@@ -21,12 +21,12 @@ pass() { pass_count=$((pass_count + 1)); printf 'PASS  %s\n' "$1"; }
 warn() { warn_count=$((warn_count + 1)); printf 'WARN  %s\n' "$1"; }
 fail() { fail_count=$((fail_count + 1)); printf 'FAIL  %s\n' "$1"; }
 
-printf 'Astreo / LUNI Ghostty 2.6.1 self-check\n'
+printf 'Astreo / LUNI Ghostty 2.7.0 self-check\n'
 printf 'Package: %s\n\n' "$root"
 
 # POSIX shell syntax for every installer/diagnostic script.
 shell_failed=0
-for script in "$root"/*.sh; do
+for script in "$root"/*.sh "$root"/shell/*.sh; do
   [ -f "$script" ] || continue
   if sh -n "$script" 2>/dev/null; then :; else
     fail "POSIX shell syntax: $(basename "$script")"
@@ -327,42 +327,49 @@ if "functions[_zsh_highlight]" not in zsh_text:
 # Fixed-dashboard structure and isolation invariants.
 dashboard_zsh = (root / "shell/luni-dashboard.zsh").read_text(encoding="utf-8")
 dashboard_tmux = (root / "tmux/luni-dashboard.conf").read_text(encoding="utf-8")
-for token in ("-L astreo-luni", "TERM_PROGRAM:-} == ghostty", "TMUX_PANE", "@luni_workcell", 'new-session -s "workcell-$_luni_tty_id-$$"'):
+cleanup_text = (root / "shell/luni-session-cleanup.sh").read_text(encoding="utf-8")
+for token in ("-L astreo-luni", "TERM_PROGRAM:-} == ghostty", "TMUX_PANE", "@luni_workcell", "start-server", "source-file", "_luni_session", "luni-session-cleanup.sh"):
     if token not in dashboard_zsh:
         errors.append(f"fixed-dashboard bridge missing isolation/state token {token}")
 for token in (
-    "set -g status 3", "set -g status-position top", "status-format[0]",
-    "status-format[1]", "status-format[2]", "@luni_runtime_head", "@luni_vcs_branch",
-    "@luni_exit", "@luni_signal", "● READY", "EXIT #{@luni_exit}", "client_width",
-    "window_panes", "MEMORY TRACE", "CODEX LINK", "CLAUDE LINK", "pane_current_command",
-    "width=34%", "width=40%", "width=26%", "width=88%", "width=12%",
+    "set -g status 4", "set -g status-position top", "status-format[0]",
+    "status-format[1]", "status-format[2]", "status-format[3]",
+    "destroy-unattached on", "set-hook -gu client-detached", "@luni_config_version",
+    "@luni_epoch", "2440587.5", "#{T:@luni_epoch}",
+    "@luni_context_full", "@luni_vcs_branch", "@luni_exit", "@luni_status", "@luni_signal",
+    "● READY", "REVIEW EXIT #{@luni_exit}", "window_width", "window_panes",
+    "MEMORY TRACE", "OBSERVATION CELL", "MANUAL CHANNEL", "EVIDENCE",
+    "#{R:─", "#{R: ", "#{e|>=:", "#{e|-:", "#{w:",
     "╭─", "─╮", "│", "╰─", "─╯",
 ):
     if token not in dashboard_tmux:
         errors.append(f"tmux dashboard missing fixed-status token {token}")
 if "colour10" not in dashboard_tmux or "colour14" not in dashboard_tmux:
     errors.append("tmux dashboard is not using theme-adaptive ANSI semantic colours")
-if "#{hook_session}" not in dashboard_tmux:
-    errors.append("tmux dashboard does not use the explicit hook session target")
-if re.search(r"^[^#\n]*kill-session -t #\{session_id\}", dashboard_tmux, re.MULTILINE):
-    errors.append("tmux dashboard retains the unsafe empty-target detach hook")
+if "pane_current_command" in dashboard_tmux or "CODEX" in dashboard_tmux or "CLAUDE" in dashboard_tmux:
+    errors.append("tmux dashboard retains tool-specific process personalization")
+if "width=" in dashboard_tmux or "align=" in dashboard_tmux:
+    errors.append("tmux dashboard still relies on styled width/alignment clipping")
+if "kill-session" in dashboard_tmux:
+    errors.append("tmux dashboard retains manual detach-time session killing")
 if "new-session -A" in dashboard_zsh:
     errors.append("fixed-dashboard launcher may reattach a stale copy-mode session")
-for token in ("#{=/72/…:@luni_loc_full}", "#{=/52/…:@luni_loc_medium}", "#{=/32/…:@luni_loc_short}"):
+for token in ("#{=/60/…:@luni_loc_full}", "#{=/38/…:@luni_loc_medium}", "#{=/28/…:@luni_loc_short}"):
     if token not in dashboard_tmux:
         errors.append(f"tmux dashboard missing responsive LOC form {token}")
-for token in ("ASTREO // DEEP-SPACE SYSTEMS", "LOC ", "LOCAL WORKCELL", "VCS ", "align=centre", "align=right"):
+for token in ("ASTREO // DEEP-SPACE SYSTEMS", "[ LUNI ]", "LOC ", "LOCAL INSTRUMENT", "INSTRUMENT ", "INST ", "EVIDENCE ", "EVID "):
     if token not in dashboard_tmux:
         errors.append(f"tmux dashboard missing responsive-layout token {token}")
-if "align=absolute-centre" in dashboard_tmux or "fill=─" in dashboard_tmux:
-    errors.append("tmux dashboard uses a style value outside the documented status-format syntax")
 if "_LUNI_RUNTIME_CACHE_KEY" not in dashboard_zsh or "_LUNI_RUNTIME_CACHE_TOOLS" not in dashboard_zsh:
     errors.append("fixed-dashboard runtime version detection is not cached")
-for token in ("_LUNI_PROJECT_IS_GIT", "@luni_loc_full", "@luni_loc_medium", "@luni_loc_short", "@luni_signal"):
+for token in ("_LUNI_PROJECT_IS_GIT", "@luni_loc_full", "@luni_loc_medium", "@luni_loc_short", "@luni_signal", "@luni_context_full", "@luni_context_short"):
     if token not in dashboard_zsh:
         errors.append(f"fixed-dashboard bridge missing location/signal token {token}")
+for token in ("workcell-*", "session_attached", "if-shell -F", "kill-session -t"):
+    if token not in cleanup_text:
+        errors.append(f"session cleanup helper missing safety token {token}")
 field_guide = (root / "STATUS-FIELDS.md").read_text(encoding="utf-8")
-for token in ("LOC", "VCS STANDBY", "CELL 1", "MEMORY TRACE", "EXIT 127", "CONT", "CODEX LINK", "CLAUDE LINK"):
+for token in ("LOC", "STANDBY", "CELL n", "MEMORY TRACE", "EXIT n", "CONT", "MANUAL CHANNEL", "OBSERVATION CELL", "CONDA name"):
     if token not in field_guide:
         errors.append(f"status field guide missing documented state {token}")
 
@@ -379,9 +386,11 @@ if marker_pos < 0 or copy_pos < 0 or marker_pos > copy_pos:
     errors.append("shell marker validation does not occur before configuration copies")
 for token in (
     "--fixed-dashboard", "prompt/starship.fixed.toml", "missing=\"$missing tmux\"",
-    "starship.classic.toml", "_LUNI_USE_FIXED_PROMPT", "*/astreo-luni",
+    "starship.classic.toml", "_LUNI_USE_FIXED_PROMPT", "_LUNI_SHELL_ACTIVE",
+    "TERM_PROGRAM:-} == ghostty", "every other terminal keeps its original prompt", "*/astreo-luni",
     "installed_ghostty_workflow", "LUNI // Export Session Log", "send-keys -X cancel",
-    "Astreo / LUNI cwd guard", "/bin/pwd -P", "profile_body",
+    "Astreo / LUNI cwd guard", "/bin/pwd -P", "profile_body", "luni-session-cleanup.sh",
+    "tmux -L astreo-luni source-file", "pruned detached legacy workcells",
 ):
     if token not in shell_install_text:
         errors.append(f"shell installer missing fixed-dashboard integration token {token}")
@@ -449,27 +458,122 @@ if [ "$static_only" -eq 0 ]; then
   if command -v tmux >/dev/null 2>&1; then
     tmux_socket="luni-self-check-$$"
     tmux_log=$(mktemp "${TMPDIR:-/tmp}/luni-tmux-validate.XXXXXX")
-    tmux_status=1
-    if { tmux -L "$tmux_socket" -f /dev/null new-session -d -s check \
-      && tmux -L "$tmux_socket" source-file "$root/tmux/luni-dashboard.conf" \
-      && tmux -L "$tmux_socket" resize-window -t check: -x 120 -y 30 \
-      && tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[0]}' \
-      && tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[1]}' \
-      && tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[2]}' \
-      && [ "$(tmux -L "$tmux_socket" show-options -gv status 2>/dev/null)" = "3" ] \
-      && [ "$(tmux -L "$tmux_socket" show-options -gv status-position 2>/dev/null)" = "top" ]; } >"$tmux_log" 2>&1; then
-      tmux_status=0
-    fi
+    tmux_render=$(mktemp "${TMPDIR:-/tmp}/luni-tmux-render.XXXXXX")
+    tmux_status=0
+    {
+      tmux -L "$tmux_socket" -f /dev/null new-session -d -s check
+      # Keep the validation session alive while the global native cleanup
+      # policy is loaded; new sessions still inherit destroy-unattached=on.
+      tmux -L "$tmux_socket" set-option -t check destroy-unattached off
+      tmux -L "$tmux_socket" source-file "$root/tmux/luni-dashboard.conf"
+      [ "$(tmux -L "$tmux_socket" show-options -gv status)" = "4" ]
+      [ "$(tmux -L "$tmux_socket" show-options -gv status-position)" = "top" ]
+      [ "$(tmux -L "$tmux_socket" show-options -gv destroy-unattached)" = "on" ]
+      ! tmux -L "$tmux_socket" show-hooks -g client-detached 2>/dev/null | grep -Fq 'kill-session'
+
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_context_full 'CONDA extraordinarily-long-research-environment · PY 3.14.6 · NODE 24.0.0 · RS 1.90.0'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_context_short 'CONDA extraor… · PY 3.14.6'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_vcs_branch 'BRANCH feature/very-long-observation-pipeline-redesign'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_vcs_operation 'REBASING'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_vcs_state '+28 ~17 ?9 -3 »4 ↑12 ↓7'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_signal 'operation'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_full '~/Projects/deep-space-observation/analysis/pipelines/spectrometry/current-run/notebooks'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_medium '~/…/deep-space-observation/analysis/current-run/notebooks'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_short 'deep-space-observation/…/notebooks'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_duration 'ΔT 48.3s'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_exit '127'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_status '127'
+
+      # Unix epoch 0 is the Julian Date reference 2440587.5. This also proves
+      # that the dashboard performs the conversion without an external command.
+      tmux -L "$tmux_socket" set-option -g @luni_epoch '0'
+      [ "$(tmux -L "$tmux_socket" display-message -p '#{e|+|f|6:2440587.5,#{e|/|f|10:#{T:@luni_epoch},86400}}')" = "2440587.500000" ]
+      tmux -L "$tmux_socket" set-option -g @luni_epoch '%s'
+
+      for width in 52 64 72 82 90 112 120 131 132 160; do
+        tmux -L "$tmux_socket" resize-window -t check: -x "$width" -y 30
+        for row in 0 1 2 3; do
+          rendered=$(tmux -L "$tmux_socket" display-message -p -t check: "#{E:status-format[$row]}")
+          printf '%s\t%s\t%s\n' "$width" "$row" "$rendered" >>"$tmux_render"
+        done
+      done
+
+      if command -v python3 >/dev/null 2>&1; then
+        python3 - "$tmux_render" <<'PY_RENDER'
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+def cell_width(text: str) -> int:
+    width = 0
+    for char in text:
+        if unicodedata.combining(char):
+            continue
+        width += 2 if unicodedata.east_asian_width(char) in {"W", "F"} else 1
+    return width
+
+edges = {0: ("╭", "╮"), 1: ("│", "│"), 2: ("│", "│"), 3: ("╰", "╯")}
+errors = []
+for raw in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
+    width_text, row_text, rendered = raw.split("\t", 2)
+    expected = int(width_text)
+    row = int(row_text)
+    plain = re.sub(r"#\[[^]]*\]", "", rendered)
+    actual = cell_width(plain)
+    left, right = edges[row]
+    if actual != expected:
+        errors.append(f"width {expected} row {row}: rendered {actual} cells")
+    if not plain.startswith(left) or not plain.endswith(right):
+        errors.append(f"width {expected} row {row}: open frame edge")
+    if row in {0, 3} and plain.count("─") < 4:
+        errors.append(f"width {expected} row {row}: horizontal rail missing")
+    if row == 0 and expected >= 132 and "JD " not in plain:
+        errors.append(f"width {expected} row 0: Julian Date missing")
+    if row == 0 and expected < 132 and "JD " in plain:
+        errors.append(f"width {expected} row 0: Julian Date crossed responsive threshold")
+    if row == 1 and expected < 82 and "OBS CELL" not in plain:
+        errors.append(f"width {expected} row 1: narrow pane identity missing")
+    if row == 1 and expected < 82 and "INST " not in plain:
+        errors.append(f"width {expected} row 1: INSTRUMENT abbreviation lost semantic identity")
+    if row == 2 and expected < 82 and "EVID " not in plain:
+        errors.append(f"width {expected} row 2: EVIDENCE abbreviation lost semantic identity")
+    if row == 2 and expected < 82 and "EXIT 127 · ● READY" not in plain:
+        errors.append(f"width {expected} row 2: narrow interaction status is ambiguous")
+    if row == 3 and expected < 82 and "MAN CH" not in plain:
+        errors.append(f"width {expected} row 3: MANUAL CHANNEL abbreviation lost semantic identity")
+    if "#{" in plain:
+        errors.append(f"width {expected} row {row}: unexpanded tmux format")
+if errors:
+    raise SystemExit("; ".join(errors))
+PY_RENDER
+      fi
+
+      # Test the upgrade sweep independently from native future cleanup.
+      tmux -L "$tmux_socket" set-option -g destroy-unattached off
+      tmux -L "$tmux_socket" new-session -d -s workcell-orphan
+      tmux -L "$tmux_socket" new-session -d -s unrelated-session
+      "$root/shell/luni-session-cleanup.sh" "$tmux_socket"
+      ! tmux -L "$tmux_socket" has-session -t workcell-orphan 2>/dev/null
+      tmux -L "$tmux_socket" has-session -t unrelated-session
+      tmux -L "$tmux_socket" kill-session -t unrelated-session
+
+      # New detached sessions inherit the native policy and disappear without
+      # relying on a hook or future launcher sweep.
+      tmux -L "$tmux_socket" source-file "$root/tmux/luni-dashboard.conf"
+      tmux -L "$tmux_socket" new-session -d -s native-orphan 2>/dev/null || true
+      ! tmux -L "$tmux_socket" has-session -t native-orphan 2>/dev/null
+    } >"$tmux_log" 2>&1 || tmux_status=1
     if [ "$tmux_status" -eq 0 ]; then
-      pass 'tmux native parse for three-row fixed dashboard'
+      pass 'tmux native render for responsive four-row chamber and session lifecycle'
     elif grep -Fq 'Operation not permitted' "$tmux_log"; then
       warn 'tmux is installed but the current sandbox denied a validation socket; native parse skipped'
     else
-      fail 'tmux native parse for fixed dashboard'
-      sed -n '1,80p' "$tmux_log" >&2
+      fail 'tmux native render or session lifecycle validation'
+      sed -n '1,120p' "$tmux_log" >&2
     fi
     tmux -L "$tmux_socket" kill-server >/dev/null 2>&1 || true
-    rm -f "$tmux_log"
+    rm -f "$tmux_log" "$tmux_render"
   else
     warn 'tmux not installed in this environment; native fixed-dashboard parse skipped'
   fi

@@ -1,6 +1,6 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-# ASTREO / LUNI · research-workcell prompt · 2.6.1
+# ASTREO / LUNI · research-workcell prompt · 2.7.0
 # ANSI roles follow the active Ghostty theme:
 # green = ready/action, cyan/blue = observation/data, purple = deep state,
 # yellow = attention/change, red = fault, bright-black = structure/annotation.

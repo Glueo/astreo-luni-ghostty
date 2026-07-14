@@ -1,4 +1,4 @@
-# Astreo / LUNI Ghostty 2.6.1
+# Astreo / LUNI Ghostty 2.7.0
 
 一套面向 macOS 的 Ghostty + Starship + Zsh 工作终端配置。它把星澈的人设转译成可长期使用的界面，而不是把终端做成高饱和科幻展板：
 
@@ -7,6 +7,31 @@
 - 黄绿色：光标、就绪、搜索和行动节点；
 - 冰青、蓝色：路径、命令、数据通道与 Git；
 - 紫色、灰粉：深层状态、替换模式与较私人的光谱层。
+
+## 2.7.0 闭合深空观测舱
+
+- 固定状态层重构为四行完整外框：独立顶边、两行内容和独立底边，真正把状态舱整体包起来。
+- 不再使用百分比 `width`、对齐区和超长硬编码横线等待 tmux 裁切；每行按实际 `window_width` 计算重复 cell，四角与左右边框固定保留。
+- 112/82/52 列三档主动降低信息密度，并在 132 列增加天文扩展；52、64、72、82、90、112、120、131、132、160 列均由原生 tmux 注入长字段验证。
+- 132 列以上在 OBS 本地时钟前加入六位实时 UTC 儒略日期；每秒用 tmux 内建格式换算，不启动常驻或周期性外部进程。
+- 窄档不再把 pane/交互状态压成无上下文的 `CELL` 和孤立绿点：单 pane 显示 `OBS CELL`，分屏后才显示有定位意义的 `CELL n`，下一行固定显示 `EXIT n · ● READY`。
+- 状态语言改为 `INSTRUMENT`、`EVIDENCE`、`OBSERVATION CELL`、`MANUAL CHANNEL`，强化“星澈正在值守深空设施”的角色视角。
+- 响应式标签只做同源缩写：`INSTRUMENT→INST`、`EVIDENCE→EVID`、`MANUAL CHANNEL→MAN CH`；不再用 `SYS/VCS/INPUT` 改变字段语义，空余宽度优先还给数据。
+- Conda 明确显示为 `CONDA <name> · PY <version>`，包括 base；窄档优先保留环境名与 Python。
+- 移除 Codex/Claude 等工具专属检测，终端人格不再依赖外部 CLI，也不需要额外进程树轮询。
+- 使用 tmux 原生 `destroy-unattached on` 管理 workcell 生命周期，并在 launcher/安装器中安全清理旧版遗留的 detached `workcell-*`。
+- launcher 每次创建终端前都会显式重新加载配置，不再受 tmux `-f` 只在 server 首次启动时读取的限制。
+- Ghostty 命令面板进一步采用设施控制、观测表面、校准网格、封闭输入通道等角色化操作语言。
+- LUNI Shell 层现在只作用于 Ghostty 和隔离状态舱；macOS Terminal.app、IDE 与 SSH 恢复各自原生 prompt，不再继承早期完整皮肤。
+
+```text
+╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · OBS 07-15 · 11:46 ─╮
+│ INSTRUMENT CONDA research · PY 3.13.5                    OBSERVATION CELL │
+│ ◆ EVIDENCE BRANCH main +2 ~1 ?1                    ΔT 4.8s · ● READY │
+╰─ LOC ~/Projects/astreo-luni-ghostty/shell ───────────── MANUAL CHANNEL ─╯
+
+[ INPUT ] ❯
+```
 
 ## 2.6.1 三轨观测工作舱
 
