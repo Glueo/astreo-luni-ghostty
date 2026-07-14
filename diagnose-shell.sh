@@ -116,8 +116,8 @@ if [ "$fixed_dashboard" -eq 1 ]; then
       if tmux -L "$check_socket" source-file "$dashboard_conf" >/dev/null 2>&1; then
         status_rows=$(tmux -L "$check_socket" show-options -gv status 2>/dev/null || true)
         status_position=$(tmux -L "$check_socket" show-options -gv status-position 2>/dev/null || true)
-        if [ "$status_rows" = "2" ] && [ "$status_position" = "top" ]; then
-          ok 'native tmux parse: two fixed rows at top'
+        if [ "$status_rows" = "3" ] && [ "$status_position" = "top" ]; then
+          ok 'native tmux parse: three fixed rows at top'
         else
           fail "tmux loaded dashboard with status=$status_rows position=$status_position"
         fi

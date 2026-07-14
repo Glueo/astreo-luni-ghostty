@@ -21,7 +21,7 @@ pass() { pass_count=$((pass_count + 1)); printf 'PASS  %s\n' "$1"; }
 warn() { warn_count=$((warn_count + 1)); printf 'WARN  %s\n' "$1"; }
 fail() { fail_count=$((fail_count + 1)); printf 'FAIL  %s\n' "$1"; }
 
-printf 'Astreo / LUNI Ghostty 2.5.4 self-check\n'
+printf 'Astreo / LUNI Ghostty 2.6.1 self-check\n'
 printf 'Package: %s\n\n' "$root"
 
 # POSIX shell syntax for every installer/diagnostic script.
@@ -118,20 +118,20 @@ for rel in ("prompt/starship.toml", "prompt/starship.compact.toml", "prompt/star
         continue
     fmt = data.get("format", "")
     if rel != "prompt/starship.fixed.toml":
-        if "$directory" not in fmt or "[ INPUT ]" not in fmt:
+        if "$directory" not in fmt or "INPUT" not in fmt:
             errors.append(f"{rel}: missing independent workdir or INPUT region")
         if "$fill" not in fmt:
             errors.append(f"{rel}: missing fill divider")
-        if "\n\n[ INPUT ]" not in fmt:
+        if "\n\n" not in fmt or "INPUT" not in fmt:
             errors.append(f"{rel}: prompt state is not separated from input by an air gap")
     else:
-        if "[ INPUT ]" not in fmt or "$character" not in fmt:
+        if "INPUT" not in fmt or "$character" not in fmt:
             errors.append(f"{rel}: fixed profile is missing the manual input channel")
         for repeated in ("$directory", "$git_branch", "$conda", "$fill", "WORKCELL", "RUNTIME", "VCS"):
             if repeated in fmt:
                 errors.append(f"{rel}: telemetry token {repeated} would repeat in scrollback")
 default_fmt = prompt_data.get("prompt/starship.toml", {}).get("format", "")
-for token in ("ASTREO // RESEARCH WORKCELL", "$git_metrics", "${custom.no_repo}"):
+for token in ("ASTREO // DEEP-SPACE SYSTEMS", "$git_metrics", "${custom.no_repo}"):
     if token not in default_fmt:
         errors.append(f"prompt/starship.toml: missing personalized/detail token {token}")
 
@@ -331,9 +331,12 @@ for token in ("-L astreo-luni", "TERM_PROGRAM:-} == ghostty", "TMUX_PANE", "@lun
     if token not in dashboard_zsh:
         errors.append(f"fixed-dashboard bridge missing isolation/state token {token}")
 for token in (
-    "set -g status 2", "set -g status-position top", "status-format[0]",
-    "status-format[1]", "@luni_runtime_head", "@luni_vcs_branch", "@luni_fault",
-    "╭─", "─╮", "╰─", "─╯", "● READY", "◆ FAULT",
+    "set -g status 3", "set -g status-position top", "status-format[0]",
+    "status-format[1]", "status-format[2]", "@luni_runtime_head", "@luni_vcs_branch",
+    "@luni_exit", "@luni_signal", "● READY", "EXIT #{@luni_exit}", "client_width",
+    "window_panes", "MEMORY TRACE", "CODEX LINK", "CLAUDE LINK", "pane_current_command",
+    "width=34%", "width=40%", "width=26%", "width=88%", "width=12%",
+    "╭─", "─╮", "│", "╰─", "─╯",
 ):
     if token not in dashboard_tmux:
         errors.append(f"tmux dashboard missing fixed-status token {token}")
@@ -345,17 +348,21 @@ if re.search(r"^[^#\n]*kill-session -t #\{session_id\}", dashboard_tmux, re.MULT
     errors.append("tmux dashboard retains the unsafe empty-target detach hook")
 if "new-session -A" in dashboard_zsh:
     errors.append("fixed-dashboard launcher may reattach a stale copy-mode session")
-if "#{=/44/…:@luni_workcell}" not in dashboard_tmux:
-    errors.append("tmux dashboard does not trim long workcell paths responsively")
-for token in ("ASTREO // ORBITAL RESEARCH", "LOC ", "SYS ", "VCS ", "align=centre", "align=right"):
+for token in ("#{=/72/…:@luni_loc_full}", "#{=/52/…:@luni_loc_medium}", "#{=/32/…:@luni_loc_short}"):
     if token not in dashboard_tmux:
-        errors.append(f"tmux dashboard missing orbital-layout token {token}")
+        errors.append(f"tmux dashboard missing responsive LOC form {token}")
+for token in ("ASTREO // DEEP-SPACE SYSTEMS", "LOC ", "LOCAL WORKCELL", "VCS ", "align=centre", "align=right"):
+    if token not in dashboard_tmux:
+        errors.append(f"tmux dashboard missing responsive-layout token {token}")
 if "align=absolute-centre" in dashboard_tmux or "fill=─" in dashboard_tmux:
     errors.append("tmux dashboard uses a style value outside the documented status-format syntax")
-if "│" in dashboard_tmux:
-    errors.append("tmux dashboard reintroduced rigid internal vertical dividers")
+if "_LUNI_RUNTIME_CACHE_KEY" not in dashboard_zsh or "_LUNI_RUNTIME_CACHE_TOOLS" not in dashboard_zsh:
+    errors.append("fixed-dashboard runtime version detection is not cached")
+for token in ("_LUNI_PROJECT_IS_GIT", "@luni_loc_full", "@luni_loc_medium", "@luni_loc_short", "@luni_signal"):
+    if token not in dashboard_zsh:
+        errors.append(f"fixed-dashboard bridge missing location/signal token {token}")
 field_guide = (root / "STATUS-FIELDS.md").read_text(encoding="utf-8")
-for token in ("LOC", "SYS", "ZSH", "VCS STANDBY", "CH 0", "ARCHIVE", "FAULT 127", "CONT"):
+for token in ("LOC", "VCS STANDBY", "CELL 1", "MEMORY TRACE", "EXIT 127", "CONT", "CODEX LINK", "CLAUDE LINK"):
     if token not in field_guide:
         errors.append(f"status field guide missing documented state {token}")
 
@@ -445,12 +452,16 @@ if [ "$static_only" -eq 0 ]; then
     tmux_status=1
     if { tmux -L "$tmux_socket" -f /dev/null new-session -d -s check \
       && tmux -L "$tmux_socket" source-file "$root/tmux/luni-dashboard.conf" \
-      && [ "$(tmux -L "$tmux_socket" show-options -gv status 2>/dev/null)" = "2" ] \
+      && tmux -L "$tmux_socket" resize-window -t check: -x 120 -y 30 \
+      && tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[0]}' \
+      && tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[1]}' \
+      && tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[2]}' \
+      && [ "$(tmux -L "$tmux_socket" show-options -gv status 2>/dev/null)" = "3" ] \
       && [ "$(tmux -L "$tmux_socket" show-options -gv status-position 2>/dev/null)" = "top" ]; } >"$tmux_log" 2>&1; then
       tmux_status=0
     fi
     if [ "$tmux_status" -eq 0 ]; then
-      pass 'tmux native parse for two-row fixed dashboard'
+      pass 'tmux native parse for three-row fixed dashboard'
     elif grep -Fq 'Operation not permitted' "$tmux_log"; then
       warn 'tmux is installed but the current sandbox denied a validation socket; native parse skipped'
     else

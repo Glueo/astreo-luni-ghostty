@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# ASTREO / LUNI · Research and engineering workflow · 2.5.4
+# ASTREO / LUNI · Research and engineering workflow · 2.6.1
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Preserve project context across windows, tabs, and split workcells.
@@ -34,14 +34,14 @@ quick-terminal-keyboard-interactivity = on-demand
 
 # Custom command-palette vocabulary. The wording is role-specific but each item
 # remains a real operational action rather than decorative lore.
-command-palette-entry = title:"LUNI // Facility Console",description:"Toggle the centered quick terminal.",action:"toggle_quick_terminal"
-command-palette-entry = title:"LUNI // Observation Surface",description:"Toggle between translucent and opaque background.",action:"toggle_background_opacity"
-command-palette-entry = title:"LUNI // Focus Workcell",description:"Zoom or restore the current split.",action:"toggle_split_zoom"
-command-palette-entry = title:"LUNI // Equalize Workcells",description:"Balance all splits in the current window.",action:"equalize_splits"
-command-palette-entry = title:"LUNI // Freeze Input",description:"Toggle read-only mode while preserving selection and scroll.",action:"toggle_readonly"
-command-palette-entry = title:"LUNI // Rename Workcell",description:"Assign a persistent title to the current tab.",action:"prompt_tab_title"
-command-palette-entry = title:"LUNI // Open Configuration",description:"Open the active Ghostty configuration.",action:"open_config"
-command-palette-entry = title:"LUNI // Reload Configuration",description:"Reload Ghostty configuration files.",action:"reload_config"
+command-palette-entry = title:"Toggle Facility Console",description:"Show or hide the centered LUNI quick terminal.",action:"toggle_quick_terminal"
+command-palette-entry = title:"Toggle Observation Surface",description:"Switch between translucent and opaque backgrounds.",action:"toggle_background_opacity"
+command-palette-entry = title:"Focus Current Workcell",description:"Zoom or restore the active split.",action:"toggle_split_zoom"
+command-palette-entry = title:"Equalize Workcells",description:"Balance all splits in the current window.",action:"equalize_splits"
+command-palette-entry = title:"Freeze Input",description:"Toggle read-only mode while preserving selection and scroll.",action:"toggle_readonly"
+command-palette-entry = title:"Rename Workcell",description:"Assign a persistent title to the current tab.",action:"prompt_tab_title"
+command-palette-entry = title:"Open LUNI Configuration",description:"Open the active Ghostty configuration.",action:"open_config"
+command-palette-entry = title:"Reload LUNI Configuration",description:"Reload Ghostty configuration files.",action:"reload_config"
 
 # Ghostty 1.3.1 accepts write_scrollback_file:open as a keybind but rejects it
 # inside a custom command-palette entry. Platform profiles expose the same

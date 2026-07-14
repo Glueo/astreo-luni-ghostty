@@ -1,6 +1,6 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-# ASTREO / LUNI · research-workcell prompt · 2.5.4
+# ASTREO / LUNI · research-workcell prompt · 2.6.1
 # ANSI roles follow the active Ghostty theme:
 # green = ready/action, cyan/blue = observation/data, purple = deep state,
 # yellow = attention/change, red = fault, bright-black = structure/annotation.
@@ -16,13 +16,13 @@ command_timeout = 1000
 # 4. VCS audit line (or STANDBY outside a repository)
 # 5. full-width separator + blank air gap + dedicated manual input channel
 format = """
-[╭─](bright-black)[ LUNI ](bold black bg:green)[ ASTREO // RESEARCH WORKCELL ](bright-black)$fill$time
+[╭─](bright-black)[ LUNI ](bold black bg:green)[  ASTREO // DEEP-SPACE SYSTEMS ](bright-black)$fill$time
 [│](bright-black) [WORKCELL](bold green)  $directory
 [│](bright-black) [RUNTIME](bright-black)  $shell$shlvl$username$hostname$conda$python$nodejs$rust$golang$package$direnv$container$cmd_duration$jobs$battery$memory_usage$status
 [│](bright-black) [VCS](bright-black)      $git_branch$git_commit$git_state$git_status$git_metrics${custom.no_repo}
 [╰─](bright-black)$fill[ MANUAL CHANNEL ](bright-black)
 
-[ INPUT ](bold black bg:green) $character"""
+[\\[ INPUT \\]](bright-black) $character"""
 
 [fill]
 symbol = "─"
@@ -225,7 +225,7 @@ symbol = ""
 
 [status]
 disabled = false
-format = "[FAULT](bright-black) [$status]($style)  "
+format = "[EXIT](bright-black) [$status]($style)  "
 style = "bold red"
 recognize_signal_code = true
 map_symbol = false

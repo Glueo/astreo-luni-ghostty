@@ -1,4 +1,4 @@
-# Astreo / LUNI Ghostty 2.5.4
+# Astreo / LUNI Ghostty 2.6.1
 
 一套面向 macOS 的 Ghostty + Starship + Zsh 工作终端配置。它把星澈的人设转译成可长期使用的界面，而不是把终端做成高饱和科幻展板：
 
@@ -7,6 +7,41 @@
 - 黄绿色：光标、就绪、搜索和行动节点；
 - 冰青、蓝色：路径、命令、数据通道与 Git；
 - 紫色、灰粉：深层状态、替换模式与较私人的光谱层。
+
+## 2.6.1 三轨观测工作舱
+
+- 恢复有明确分层作用的三行闭合边框，固定状态与下方历史输出不再融合。
+- 第一行为 LUNI 身份、状态节点与观测时间；第二行为当前工具/智能协作、VCS 证据与输入状态；第三行由 `LOC` 独占。
+- 身份标题改为 `ASTREO // DEEP-SPACE SYSTEMS`，恢复黄绿色 LUNI 身份舱和低频轨道节点。
+- 移除信息价值很低的常驻 `SYS ZSH`；左区按实际上下文显示 Conda/venv、项目工具链或低亮度 `LOCAL WORKCELL`。
+- tmux 直接识别前台 CLI：Codex 显示冰青色 `LINK CODEX // INTELLIGENCE`，Claude 显示紫色 `LINK CLAUDE // INTELLIGENCE`，右侧用对应 `LINK` 节点替代不准确的 `READY`。
+- LOC 预计算 full/medium/short 三种路径；窄屏优先保留仓库名和当前叶子目录，底部边框始终闭合。
+- 三行使用 72/28、34/40/26 和 88/12 的宽度分区，长环境名、Git 状态和耗时不再相互覆盖。
+
+```text
+╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS                 OBS 07-14 · 18:46 ─╮
+│ ENV research · PY 3.14       VCS BRANCH main +2 ~1 ?1          ● READY │
+╰─ LOC ~/Projects/astreo-luni-ghostty/shell ───────────────╯
+
+[ INPUT ] ❯
+```
+
+## 2.6.0 响应式研究界面
+
+- 去掉固定面板的闭合边框、装饰性轨道和绿色身份底块，保留两行左/中/右的信息层级。
+- 身份标题改为 `ASTREO / RESEARCH ENGINEERING`，更准确地覆盖天文、计算和系统工程。
+- 110 列以下缩短身份与路径，96 列以下隐藏工具链版本，82 列以下隐藏 Git 次级证据。
+- `READY` 现在只表示 pane 可以接受输入；上条命令非零退出独立显示为 `EXIT n`，不再误报为设施故障。
+- 单 pane 时隐藏编号，只在分屏后显示 `CELL n`；历史浏览仍使用紫色 `ARCHIVE`。
+- 运行时工具版本按项目和环境缓存，避免每次 prompt 重复启动 Python、Node、Rust 和 Go。
+- 固定模式的输入区收束为低亮度 `INPUT` + 单一状态箭头，命令面板改为动作优先命名。
+
+```text
+LUNI  ASTREO / RESEARCH ENGINEERING        LOC ~/Projects/astreo        OBS 18:46
+SYS ZSH · PY 3.14.6                    VCS BRANCH main +2 ~1             ● READY
+
+INPUT ❯
+```
 
 ## 2.5.4 三段观测轨道
 

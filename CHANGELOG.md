@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.6.1
+
+- 恢复三行闭合观测舱，让固定状态与滚动历史保持明确边界。
+- LOC 移入独占的第三轨，新增 full/medium/short 路径模型，优先保留仓库名和当前叶子目录。
+- 使用 tmux `width=%` 把三行划分为固定比例区域，避免 runtime、VCS 与右侧状态互相覆盖。
+- 移除常驻 `SYS ZSH`；左区只显示活动环境、项目工具链或 `LOCAL WORKCELL`。
+- 新增 Codex/Claude CLI 前台进程识别，以冰青/紫色 `INTELLIGENCE LINK` 状态替代运行 CLI 时不准确的 `READY`。
+- ARCHIVE 宽屏状态扩展为 `ARCHIVE // MEMORY TRACE`，并使用紫色深层状态语义。
+- LUNI 恢复黄绿色身份舱，身份标题改为 `ASTREO // DEEP-SPACE SYSTEMS`，输入区恢复低亮度 `[ INPUT ]`。
+
+## 2.6.0
+
+- 固定面板移除闭合边框、装饰性轨道和黄绿色身份底块，改为低噪声研究界面。
+- 身份标题改为 `ASTREO / RESEARCH ENGINEERING`，固定和非固定 Prompt 的输入标签统一降为低亮度结构色。
+- 新增基于 `client_width` 的信息优先级：按 110/96/82/72 列阶梯缩短或隐藏次要字段。
+- 将上条命令非零状态从 `FAULT n` 更正为 `EXIT n`；`READY` 仅表示当前 pane 可以接受输入。
+- 单 pane 时隐藏编号，多 pane 改用 `CELL n`；`ARCHIVE` 保留为紫色深层状态。
+- 缓存 Python/Node/Rust/Go 版本检测，项目或虚拟环境未变时不再每个 prompt 重复启动工具链。
+- Ghostty 命令面板改为动作优先命名，保留 LUNI 语义但提高搜索与扫读效率。
+
 ## 2.5.4
 
 - 状态舱改为左/中/右三段观测轨道，移除全部内部竖线。

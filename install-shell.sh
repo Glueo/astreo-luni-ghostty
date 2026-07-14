@@ -19,7 +19,7 @@ Usage: ./install-shell.sh [options]
   --install-deps       On macOS, install required Homebrew dependencies. With
                        --fixed-dashboard this also installs tmux.
   --keep-conda-prompt  Do not change Conda's changeps1 setting.
-  --fixed-dashboard    Pin a personalized two-row LUNI dashboard at the top.
+  --fixed-dashboard    Pin a personalized three-row LUNI dashboard at the top.
   --classic-prompt     Keep the full repeating research-workcell prompt.
   --compact-prompt     Install the reduced prompt instead of the research-workcell prompt.
   -h, --help           Show this help.

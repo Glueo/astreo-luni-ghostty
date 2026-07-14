@@ -1,10 +1,13 @@
-# Astreo / LUNI fixed dashboard bridge · 2.5.4
+# Astreo / LUNI fixed dashboard bridge · 2.6.1
 # Loaded by the managed ~/.zshrc block only when --fixed-dashboard is selected.
 
 [[ -o interactive ]] || return 0
 [[ ${LUNI_FIXED_DASHBOARD:-0} == 1 ]] || return 0
 
 typeset -g _LUNI_DASHBOARD_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni"
+typeset -g _LUNI_RUNTIME_CACHE_KEY=''
+typeset -g _LUNI_RUNTIME_CACHE_TOOLS=''
+typeset -g _LUNI_PROJECT_IS_GIT=0
 
 # Start a private dashboard layer for top-level Ghostty shells. A distinct tmux
 # socket prevents this profile from reading or changing the user's normal tmux
@@ -59,13 +62,16 @@ _luni_dashboard_git() {
 
   root=$(command git -C "$PWD" rev-parse --show-toplevel 2>/dev/null) || root=''
   if [[ -z $root ]]; then
+    _LUNI_PROJECT_IS_GIT=0
     _luni_dashboard_set @luni_vcs_branch 'STANDBY'
     _luni_dashboard_set @luni_vcs_operation ''
     _luni_dashboard_set @luni_vcs_state ''
+    _luni_dashboard_set @luni_signal 'standby'
     REPLY="$PWD"
     return 0
   fi
 
+  _LUNI_PROJECT_IS_GIT=1
   REPLY="$root"
   branch=$(command git -C "$PWD" symbolic-ref --quiet --short HEAD 2>/dev/null) || branch=''
   if [[ -n $branch ]]; then
@@ -128,12 +134,60 @@ _luni_dashboard_git() {
   _luni_dashboard_set @luni_vcs_branch "$branch"
   _luni_dashboard_set @luni_vcs_operation "$operation"
   _luni_dashboard_set @luni_vcs_state "$state"
+  if (( conflicted )); then
+    _luni_dashboard_set @luni_signal 'conflict'
+  elif [[ -n $operation ]]; then
+    _luni_dashboard_set @luni_signal 'operation'
+  elif [[ -n $state ]]; then
+    _luni_dashboard_set @luni_signal 'changed'
+  else
+    _luni_dashboard_set @luni_signal 'clean'
+  fi
   REPLY="$root"
+}
+
+_luni_dashboard_location() {
+  local workcell="$1" project_root="$2"
+  local root_display='' relative='' medium='' short=''
+
+  if (( _LUNI_PROJECT_IS_GIT )); then
+    if [[ $project_root == $HOME ]]; then
+      root_display='~'
+    elif [[ $project_root == "$HOME/"* ]]; then
+      root_display="~/${project_root#$HOME/}"
+    else
+      root_display="$project_root"
+    fi
+    relative="${PWD#$project_root}"
+    if [[ $project_root == "$HOME/"* ]]; then
+      medium="~/…/${project_root:t}${relative}"
+    else
+      medium="…/${project_root:t}${relative}"
+    fi
+    if [[ -n $relative ]]; then
+      short="${project_root:t}/…/${PWD:t}"
+    else
+      short="${project_root:t}"
+    fi
+  else
+    medium="$workcell"
+    if [[ $PWD == $HOME ]]; then
+      short='~'
+    elif [[ $PWD == "$HOME/"* ]]; then
+      short="~/…/${PWD:h:t}/${PWD:t}"
+    else
+      short="…/${PWD:h:t}/${PWD:t}"
+    fi
+  fi
+
+  _luni_dashboard_set @luni_loc_full "$workcell"
+  _luni_dashboard_set @luni_loc_medium "$medium"
+  _luni_dashboard_set @luni_loc_short "$short"
 }
 
 _luni_dashboard_runtime() {
   local project_root="$1" runtime_base='ZSH' runtime_env='' runtime_tools='' runtime_head=''
-  local version='' python_cmd=''
+  local version='' python_cmd='' cache_key='' project_markers=''
   local -a tools
 
   [[ -n ${SSH_CONNECTION:-} ]] && runtime_base="ZSH · SSH ${HOST%%.*}"
@@ -146,35 +200,48 @@ _luni_dashboard_runtime() {
     runtime_env='ENVRC LOADED'
   fi
 
-  if [[ -n ${CONDA_DEFAULT_ENV:-} || -n ${VIRTUAL_ENV:-} \
-        || -e "$project_root/pyproject.toml" || -e "$project_root/requirements.txt" \
-        || -e "$project_root/setup.py" || -e "$project_root/.python-version" ]]; then
-    if (( $+commands[python] )); then python_cmd="$commands[python]"
-    elif (( $+commands[python3] )); then python_cmd="$commands[python3]"
+  if (( $+commands[python] )); then python_cmd="$commands[python]"
+  elif (( $+commands[python3] )); then python_cmd="$commands[python3]"
+  fi
+  [[ -e "$project_root/pyproject.toml" ]] && project_markers="${project_markers}p"
+  [[ -e "$project_root/requirements.txt" ]] && project_markers="${project_markers}q"
+  [[ -e "$project_root/setup.py" ]] && project_markers="${project_markers}s"
+  [[ -e "$project_root/.python-version" ]] && project_markers="${project_markers}v"
+  [[ -e "$project_root/package.json" ]] && project_markers="${project_markers}n"
+  [[ -e "$project_root/Cargo.toml" ]] && project_markers="${project_markers}r"
+  [[ -e "$project_root/go.mod" ]] && project_markers="${project_markers}g"
+  cache_key="$project_root|$project_markers|${CONDA_DEFAULT_ENV:-}|${VIRTUAL_ENV:-}|${DIRENV_FILE:-}|$python_cmd|${commands[node]:-}|${commands[rustc]:-}|${commands[go]:-}"
+  if [[ $cache_key == $_LUNI_RUNTIME_CACHE_KEY ]]; then
+    runtime_tools="$_LUNI_RUNTIME_CACHE_TOOLS"
+  else
+    if [[ -n ${CONDA_DEFAULT_ENV:-} || -n ${VIRTUAL_ENV:-} \
+          || $project_markers == *[pqsv]* ]]; then
+      if [[ -n $python_cmd ]]; then
+        version=$("$python_cmd" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")' 2>/dev/null) || version=''
+        [[ -n $version ]] && tools+=("PY $version")
+      fi
     fi
-    if [[ -n $python_cmd ]]; then
-      version=$("$python_cmd" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")' 2>/dev/null) || version=''
-      [[ -n $version ]] && tools+=("PY $version")
+
+    if [[ $project_markers == *n* ]] && (( $+commands[node] )); then
+      version=$(command node --version 2>/dev/null) || version=''
+      version=${version#v}
+      [[ -n $version ]] && tools+=("NODE $version")
     fi
-  fi
+    if [[ $project_markers == *r* ]] && (( $+commands[rustc] )); then
+      version=$(command rustc --version 2>/dev/null) || version=''
+      version=${${version#rustc }%% *}
+      [[ -n $version ]] && tools+=("RS $version")
+    fi
+    if [[ $project_markers == *g* ]] && (( $+commands[go] )); then
+      version=$(command go version 2>/dev/null) || version=''
+      version=${${version#* go}%% *}
+      [[ -n $version ]] && tools+=("GO $version")
+    fi
 
-  if [[ -e "$project_root/package.json" ]] && (( $+commands[node] )); then
-    version=$(command node --version 2>/dev/null) || version=''
-    version=${version#v}
-    [[ -n $version ]] && tools+=("NODE $version")
+    (( ${#tools} )) && runtime_tools="${(j:  ·  :)tools}"
+    _LUNI_RUNTIME_CACHE_KEY="$cache_key"
+    _LUNI_RUNTIME_CACHE_TOOLS="$runtime_tools"
   fi
-  if [[ -e "$project_root/Cargo.toml" ]] && (( $+commands[rustc] )); then
-    version=$(command rustc --version 2>/dev/null) || version=''
-    version=${${version#rustc }%% *}
-    [[ -n $version ]] && tools+=("RS $version")
-  fi
-  if [[ -e "$project_root/go.mod" ]] && (( $+commands[go] )); then
-    version=$(command go version 2>/dev/null) || version=''
-    version=${${version#* go}%% *}
-    [[ -n $version ]] && tools+=("GO $version")
-  fi
-
-  (( ${#tools} )) && runtime_tools="${(j:  ·  :)tools}"
   runtime_head="$runtime_base"
   [[ -n $runtime_env ]] && runtime_head="$runtime_head · $runtime_env"
   (( ${#runtime_head} > 28 )) && runtime_head="${runtime_head[1,27]}…"
@@ -198,13 +265,14 @@ _luni_dashboard_update() {
 
   _luni_dashboard_git
   project_root="$REPLY"
+  _luni_dashboard_location "$workcell" "$project_root"
   _luni_dashboard_runtime "$project_root"
 
   code=${STARSHIP_CMD_STATUS:-0}
   if (( code == 0 )); then
-    _luni_dashboard_set @luni_fault ''
+    _luni_dashboard_set @luni_exit ''
   else
-    _luni_dashboard_set @luni_fault "$code"
+    _luni_dashboard_set @luni_exit "$code"
   fi
 
   duration=${STARSHIP_DURATION:-0}
