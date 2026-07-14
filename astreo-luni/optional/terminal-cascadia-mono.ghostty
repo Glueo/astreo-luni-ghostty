@@ -1,0 +1,8 @@
+# Optional strict-console typography.
+# Use this when you want the entire terminal grid, including prompt and command
+# output, to use Cascadia Mono with all common ligatures disabled.
+# Load from astreo-luni.local.ghostty so it follows the common profile.
+font-family = ""
+font-family = Cascadia Mono
+font-family = JetBrains Mono
+font-feature = -calt,-liga,-dlig

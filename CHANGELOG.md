@@ -1,0 +1,96 @@
+# Changelog
+
+## 2.5.4
+
+- 状态舱改为左/中/右三段观测轨道，移除全部内部竖线。
+- 身份标题改为 `ASTREO // ORBITAL RESEARCH`，位置字段改为 `LOC`，消除双 WORKCELL。
+- 删除固定 runtime padding；环境改为自然长度的 `SYS ZSH · PY …`。
+- 中间 LOC/VCS 与右侧 OBS/CH 使用 tmux 官方 `align=centre/right` 状态格式。
+- 结构标签统一为银灰粗体，数据再按坐标、VCS、工具链与健康状态使用人设语义色。
+- 自检禁止重新引入 `│`、字符型 fill 或 status-format 中不受支持的 absolute-centre 样式。
+
+## 2.5.3
+
+- 将固定状态舱重排为 26 列前导舱格、9 列结构标签和独立数据区，WORKCELL/VCS 的分隔线、标签与数据起点完全对齐。
+- 统一 WORKCELL/VCS 标签的黄绿色、粗体和留白；路径与 Git 数据只保留语义色差。
+- 新增 17 列 runtime head，长环境名截断；语言工具链移到第三级数据舱。
+- 在 `.zprofile` 最前方安装幂等、带备份的无效工作目录保护，早于用户现有 Homebrew `shellenv` 执行。
+- launcher 增加第二层 cwd 检查，禁止把删除或不可读目录传给 tmux。
+- 诊断脚本新增 cwd guard 检查，自检新增固定列与安装器安全结构回归。
+
+## 2.5.2
+
+- 修复 detached hook 在 tmux 3.7b 中展开为空目标、产生 `kill-session: -t expects an argument` 的问题。
+- detached hook 改用 tmux 专用 `hook_session` 并检查目标后再清理会话。
+- 使用唯一 session name 并移除 `new-session -A`，避免新终端重连到仍处于 ARCHIVE/copy mode 的旧 pane。
+- 状态舱根据窗口宽度缩短身份标题，并将 WORKCELL 路径截为 38 列，确保闭合边框不会被长路径挤掉。
+- 自检新增空目标 hook、旧会话重连和响应式路径三项回归检查。
+
+## 2.5.1
+
+- 将固定状态舱改为同高度的四角闭合双轨结构。
+- 增加 READY/FAULT 状态节点、工业导轨和工具链分隔点。
+- 新增完整字段字典 `STATUS-FIELDS.md`。
+- Shell 安装器会检测仍在加载的 2.4.1 无效 `Export Session Log` 面板项，提示同时运行 Ghostty 安装器。
+- 以 macOS tmux 3.7b 和当前官方格式语法为基线；自检包含原生 socket 解析路径，并能把沙箱拒绝与真实配置失败区分开。
+
+## 2.5.0
+
+- 增加可选的两行固定 LUNI 状态舱，将 WORKCELL、RUNTIME 与 VCS 从重复 Starship prompt 移到 tmux 顶部状态层。
+- 顶部状态按活动 pane 实时更新目录、非 base Conda/venv、Python/Node/Rust/Go、Git 分支/操作/文件计数、耗时和退出码。
+- 固定模式的 Starship 仅保留独立 `[ INPUT ] ❯`，不再把遥测面板写进每次滚屏。
+- 状态舱使用 Ghostty ANSI 语义色，Light/Dark 切换时自动保持黄绿工业节点、青蓝数据与紫色深层状态映射。
+- 使用独立 `tmux -L astreo-luni` socket，不读取或覆盖用户自己的 tmux 配置，也不会嵌套已有 tmux 会话。
+- 增加 `luni-log`，从 tmux pane 导出完整会话历史。
+- 安装器新增 `--fixed-dashboard`、`--classic-prompt`，并在固定模式的依赖安装中加入 tmux。
+- 固定模式继续关闭 Conda `changeps1`，避免 Miniconda 在提示符前重复插入 `(base)`；命名环境统一显示于 RUNTIME。
+- 自检新增第三套 Starship 配置、固定状态结构/隔离检查和 tmux 原生解析路径。
+
+## 2.4.2
+
+- 定位并移除 Ghostty 1.3.1 无法接受的自定义命令面板项 `action:write_scrollback_file:open`。
+- 将其余自定义命令面板字段统一为 Ghostty 的规范化引号格式。
+- 将完整滚屏导出保留为 `Cmd/Ctrl + Shift + E` keybind，功能不丢失。
+- 自检改用 `ghostty +validate-config --config-file=validate-all.ghostty`，一次加载并验证 universal、macOS、Linux 使用的全部配置层。
+- 自检可直接发现 macOS 应用包内的 Ghostty，不再要求 `ghostty` 已进入 PATH。
+- 对 Ghostty 1.3.1 命令行崩溃上报初始化的偶发进程崩溃仅重试崩溃状态；正常配置失败不会被重试或隐藏。
+
+## 2.4.1
+
+- 修复 macOS Python 3.9/3.10 缺少 `tomllib` 时，包级自检错误失败的问题。
+- TOML 后端现在依次尝试 `tomllib`、`tomli` 和 pip 内置的 `tomli`。
+- 在以上模块均不可用时，使用零依赖的顶层 Prompt 格式兼容读取器；不要求用户安装 Python 包。
+- 统一通过 `loads(str)` 调用 TOML 后端，兼容旧版 `tomli` 与 `tomllib` 对文件对象模式的差异。
+- 在 macOS Python 3.9.6 上重新完成静态、Zsh、语法高亮、Starship 和 Ghostty 原生检查。
+
+## 2.4
+
+- 将浅色模式重建为低眩光陶瓷白 + 黄绿工业行动节点。
+- 统一浅/深 ANSI 颜色语义，切换模式只改变亮度与对比度。
+- macOS 原生 UI 改为跟随系统，终端标题栏仍根据终端背景亮度融合。
+- Starship 改为 LUNI research-workcell：身份、workdir、runtime、VCS、分隔线、空行与独立输入通道。
+- 增加 Git 行数 diff、非仓库 STANDBY、Node/Rust/Go/package/direnv/container、电量和内存等条件模块。
+- 增加 compact prompt。
+- 使用官方 main-highlighter 键扩展 Zsh 命令结构配色，并防止插件重复加载。
+- 修复 `.zshrc` 标记错误时仍提前复制配置的行为。
+- 拆分 macOS/Linux 快捷键，避免 macOS-only `global:` 前缀进入 Linux。
+- Ghostty 安装改为 `astreo-luni/` 命名空间及托管 include block，不再删除用户通用目录或整体替换主配置。
+- 增加 `astreo-luni.local.ghostty` 本机覆盖点、时间戳备份、自检和诊断。
+- 更新浅色/深色轨道资源与全部文档。
+
+## 2.3
+
+- 修复 macOS 上只复制 Starship 配置、却没有写入初始化语句的问题。
+- 加入 Homebrew 依赖安装、Zsh 命令语义着色与 shell 诊断。
+
+## 2.2
+
+- 加入 Cascadia Code 字符网格、Cascadia Mono 原生 UI 标题和双暗色控制台方案。
+
+## 2.1
+
+- 通过 Starship 增加独立 workdir、Conda、Python 与 Git 信息。
+
+## 2.0
+
+- 将初始配色扩展为平台、工作流、交互、安全和可选天文层。

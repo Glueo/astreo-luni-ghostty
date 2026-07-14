@@ -1,0 +1,6 @@
+# Astreo / LUNI — installed macOS entry · profile 2.5.4
+config-file = profiles/common.ghostty
+config-file = profiles/workflow.ghostty
+config-file = profiles/keybinds.ghostty
+config-file = profiles/keybinds-macos.ghostty
+config-file = profiles/macos.ghostty

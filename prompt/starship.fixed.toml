@@ -1,0 +1,20 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# ASTREO / LUNI · fixed-dashboard input channel · 2.5.4
+# WORKCELL/RUNTIME/VCS live in the pinned two-row tmux dashboard. The prompt
+# deliberately contains only the manual input channel, so telemetry is never
+# copied into scrollback after every command.
+
+add_newline = true
+scan_timeout = 30
+command_timeout = 1000
+format = "[ INPUT ](bold black bg:green) $character"
+continuation_prompt = "[ CONT  ](bright-black) ❯ "
+
+[character]
+success_symbol = "[❯](bold green) "
+error_symbol = "[❯](bold red) "
+vimcmd_symbol = "[❮](bold purple) "
+vimcmd_replace_one_symbol = "[❮](bold yellow) "
+vimcmd_replace_symbol = "[❮](bold yellow) "
+vimcmd_visual_symbol = "[❮](bold blue) "

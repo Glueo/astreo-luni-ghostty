@@ -1,0 +1,17 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ASTREO / LUNI · Cross-platform deliberate additions · 2.5.4
+# The profile augments Ghostty defaults instead of replacing the keymap.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Command palette.
+keybind = ctrl+shift+p=toggle_command_palette
+
+# Split focus mode.
+keybind = ctrl+shift+enter=toggle_split_zoom
+
+# Prompt-to-prompt navigation for long logs and research runs.
+keybind = ctrl+shift+up=jump_to_prompt:-1
+keybind = ctrl+shift+down=jump_to_prompt:1
+
+# Protect a finished result from accidental keystrokes while reviewing it.
+keybind = ctrl+shift+r=toggle_readonly

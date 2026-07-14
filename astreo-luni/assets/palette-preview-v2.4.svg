@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <rect width="1600" height="980" fill="#151920"/>
+  <text x="70" y="72" fill="#DCE2E8" font-family="Cascadia Mono, monospace" font-size="30" font-weight="700">ASTREO / LUNI · GHOSTTY 2.4</text>
+  <text x="70" y="108" fill="#7C8794" font-family="Cascadia Mono, monospace" font-size="17">CERAMIC WORKCELL / DEEP WORKCELL · SAME SEMANTICS, DIFFERENT LUMINANCE</text>
+
+  <g transform="translate(60,150)">
+    <rect width="720" height="730" rx="22" fill="#E8EAE4" stroke="#A9B09F" stroke-width="2"/>
+    <rect x="0" y="0" width="720" height="54" rx="22" fill="#DDE0D8"/>
+    <rect x="0" y="34" width="720" height="20" fill="#DDE0D8"/>
+    <circle cx="30" cy="27" r="7" fill="#A44655"/><circle cx="53" cy="27" r="7" fill="#846718"/><circle cx="76" cy="27" r="7" fill="#718016"/>
+    <text x="110" y="34" fill="#252A2D" font-family="Cascadia Mono, monospace" font-size="17">CERAMIC WORKCELL · LIGHT</text>
+
+    <text x="34" y="102" fill="#667612" font-family="Cascadia Mono, monospace" font-size="17" font-weight="700">[ LUNI ]</text>
+    <text x="132" y="102" fill="#5D6467" font-family="Cascadia Mono, monospace" font-size="17">ASTREO // RESEARCH WORKCELL</text>
+    <text x="34" y="142" fill="#667612" font-family="Cascadia Mono, monospace" font-size="16" font-weight="700">WORKCELL</text>
+    <text x="145" y="142" fill="#2A6F7A" font-family="Cascadia Code, monospace" font-size="18" font-weight="700">~/Projects/orbital-analysis</text>
+    <text x="34" y="182" fill="#7C837D" font-family="Cascadia Mono, monospace" font-size="16">RUNTIME</text>
+    <text x="145" y="182" fill="#2A6F7A" font-family="Cascadia Code, monospace" font-size="17">SYS ZSH</text>
+    <text x="245" y="182" fill="#667612" font-family="Cascadia Code, monospace" font-size="17">ENV research</text>
+    <text x="390" y="182" fill="#846718" font-family="Cascadia Code, monospace" font-size="17">PY v3.13.5</text>
+    <text x="34" y="222" fill="#7C837D" font-family="Cascadia Mono, monospace" font-size="16">VCS</text>
+    <text x="145" y="222" fill="#315F8C" font-family="Cascadia Code, monospace" font-size="17" font-weight="700">BRANCH main</text>
+    <text x="290" y="222" fill="#846718" font-family="Cascadia Code, monospace" font-size="17">+2 ~1 ?1</text>
+    <text x="420" y="222" fill="#667612" font-family="Cascadia Code, monospace" font-size="17">LINES +42</text>
+    <text x="540" y="222" fill="#A44655" font-family="Cascadia Code, monospace" font-size="17">-7</text>
+    <line x1="34" y1="258" x2="686" y2="258" stroke="#A9B09F" stroke-width="2"/>
+    <rect x="34" y="290" width="92" height="30" rx="5" fill="#8D9C25"/>
+    <text x="51" y="311" fill="#11150E" font-family="Cascadia Mono, monospace" font-size="16" font-weight="700">INPUT</text>
+    <text x="145" y="312" fill="#718016" font-family="Cascadia Code, monospace" font-size="21" font-weight="700">❯</text>
+    <text x="176" y="312" fill="#2A6F7A" font-family="Cascadia Code, monospace" font-size="18" font-weight="700">python</text>
+    <text x="247" y="312" fill="#252A2D" font-family="Cascadia Code, monospace" font-size="18"> analysis.py </text>
+    <text x="374" y="312" fill="#7C837D" font-family="Cascadia Code, monospace" font-size="18">--window</text>
+    <text x="470" y="312" fill="#252A2D" font-family="Cascadia Code, monospace" font-size="18"> 20</text>
+    <rect x="498" y="292" width="3" height="25" fill="#718016"/>
+
+    <text x="34" y="380" fill="#5D6467" font-family="Cascadia Mono, monospace" font-size="15">INDUSTRIAL ACTION</text>
+    <rect x="34" y="400" width="94" height="52" rx="8" fill="#718016"/><rect x="140" y="400" width="94" height="52" rx="8" fill="#8D9C25"/><rect x="246" y="400" width="94" height="52" rx="8" fill="#D8E1A6"/>
+    <text x="34" y="486" fill="#5D6467" font-family="Cascadia Mono, monospace" font-size="15">OBSERVATION / DATA</text>
+    <rect x="34" y="506" width="94" height="52" rx="8" fill="#2A6F7A"/><rect x="140" y="506" width="94" height="52" rx="8" fill="#315F8C"/><rect x="246" y="506" width="94" height="52" rx="8" fill="#4B7EAD"/>
+    <text x="34" y="592" fill="#5D6467" font-family="Cascadia Mono, monospace" font-size="15">SPECTRUM / PRIVATE LAYER</text>
+    <rect x="34" y="612" width="94" height="52" rx="8" fill="#75548A"/><rect x="140" y="612" width="94" height="52" rx="8" fill="#936DB0"/><rect x="246" y="612" width="94" height="52" rx="8" fill="#A44655"/>
+    <text x="34" y="704" fill="#7C837D" font-family="Cascadia Mono, monospace" font-size="14">BACKGROUND #E8EAE4 · FOREGROUND #252A2D · CONTRAST 11.96:1</text>
+  </g>
+
+  <g transform="translate(820,150)">
+    <rect width="720" height="730" rx="22" fill="#090C11" stroke="#465164" stroke-width="2"/>
+    <rect x="0" y="0" width="720" height="54" rx="22" fill="#151A22"/>
+    <rect x="0" y="34" width="720" height="20" fill="#151A22"/>
+    <circle cx="30" cy="27" r="7" fill="#D87890"/><circle cx="53" cy="27" r="7" fill="#C7B45C"/><circle cx="76" cy="27" r="7" fill="#C5D441"/>
+    <text x="110" y="34" fill="#DCE2E8" font-family="Cascadia Mono, monospace" font-size="17">DEEP WORKCELL · DARK</text>
+
+    <text x="34" y="102" fill="#BDD86B" font-family="Cascadia Mono, monospace" font-size="17" font-weight="700">[ LUNI ]</text>
+    <text x="132" y="102" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="17">ASTREO // RESEARCH WORKCELL</text>
+    <text x="34" y="142" fill="#BDD86B" font-family="Cascadia Mono, monospace" font-size="16" font-weight="700">WORKCELL</text>
+    <text x="145" y="142" fill="#5CB7C5" font-family="Cascadia Code, monospace" font-size="18" font-weight="700">~/Projects/orbital-analysis</text>
+    <text x="34" y="182" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="16">RUNTIME</text>
+    <text x="145" y="182" fill="#5CB7C5" font-family="Cascadia Code, monospace" font-size="17">SYS ZSH</text>
+    <text x="245" y="182" fill="#9CBF61" font-family="Cascadia Code, monospace" font-size="17">ENV research</text>
+    <text x="390" y="182" fill="#C7B45C" font-family="Cascadia Code, monospace" font-size="17">PY v3.13.5</text>
+    <text x="34" y="222" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="16">VCS</text>
+    <text x="145" y="222" fill="#6C9FD5" font-family="Cascadia Code, monospace" font-size="17" font-weight="700">BRANCH main</text>
+    <text x="290" y="222" fill="#C7B45C" font-family="Cascadia Code, monospace" font-size="17">+2 ~1 ?1</text>
+    <text x="420" y="222" fill="#9CBF61" font-family="Cascadia Code, monospace" font-size="17">LINES +42</text>
+    <text x="540" y="222" fill="#D87890" font-family="Cascadia Code, monospace" font-size="17">-7</text>
+    <line x1="34" y1="258" x2="686" y2="258" stroke="#465164" stroke-width="2"/>
+    <rect x="34" y="290" width="92" height="30" rx="5" fill="#C5D441"/>
+    <text x="51" y="311" fill="#090C11" font-family="Cascadia Mono, monospace" font-size="16" font-weight="700">INPUT</text>
+    <text x="145" y="312" fill="#C5D441" font-family="Cascadia Code, monospace" font-size="21" font-weight="700">❯</text>
+    <text x="176" y="312" fill="#5CB7C5" font-family="Cascadia Code, monospace" font-size="18" font-weight="700">python</text>
+    <text x="247" y="312" fill="#DCE2E8" font-family="Cascadia Code, monospace" font-size="18"> analysis.py </text>
+    <text x="374" y="312" fill="#58616D" font-family="Cascadia Code, monospace" font-size="18">--window</text>
+    <text x="470" y="312" fill="#DCE2E8" font-family="Cascadia Code, monospace" font-size="18"> 20</text>
+    <rect x="498" y="292" width="3" height="25" fill="#C5D441"/>
+
+    <text x="34" y="380" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="15">INDUSTRIAL ACTION</text>
+    <rect x="34" y="400" width="94" height="52" rx="8" fill="#9CBF61"/><rect x="140" y="400" width="94" height="52" rx="8" fill="#BDD86B"/><rect x="246" y="400" width="94" height="52" rx="8" fill="#302D43"/>
+    <text x="34" y="486" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="15">OBSERVATION / DATA</text>
+    <rect x="34" y="506" width="94" height="52" rx="8" fill="#5CB7C5"/><rect x="140" y="506" width="94" height="52" rx="8" fill="#6C9FD5"/><rect x="246" y="506" width="94" height="52" rx="8" fill="#86B8EA"/>
+    <text x="34" y="592" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="15">SPECTRUM / PRIVATE LAYER</text>
+    <rect x="34" y="612" width="94" height="52" rx="8" fill="#A983C6"/><rect x="140" y="612" width="94" height="52" rx="8" fill="#C49ADD"/><rect x="246" y="612" width="94" height="52" rx="8" fill="#D87890"/>
+    <text x="34" y="704" fill="#58616D" font-family="Cascadia Mono, monospace" font-size="14">BACKGROUND #090C11 · FOREGROUND #DCE2E8 · CONTRAST 15.00:1</text>
+  </g>
+</svg>

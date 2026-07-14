@@ -1,0 +1,37 @@
+# Astreo / LUNI Dark — DEEP WORKCELL night-shift console.
+# Near-black deep-space graphite with the same industrial/spectral semantics
+# used by the light theme, so switching modes changes luminance, not meaning.
+background = #090C11
+foreground = #DCE2E8
+
+cursor-color = #C5D441
+cursor-text = #090C11
+
+selection-background = #302D43
+selection-foreground = #F0EDF4
+
+split-divider-color = #465164
+unfocused-split-fill = #07090E
+
+search-background = #C5D441
+search-foreground = #090C11
+search-selected-background = #64C2CF
+search-selected-foreground = #071014
+
+# ANSI 0–15: cooler, brighter counterparts for the near-black surface.
+palette = 0=#151A22
+palette = 1=#D87890
+palette = 2=#9CBF61
+palette = 3=#C7B45C
+palette = 4=#6C9FD5
+palette = 5=#A983C6
+palette = 6=#5CB7C5
+palette = 7=#CDD3DB
+palette = 8=#58616D
+palette = 9=#EA92A6
+palette = 10=#BDD86B
+palette = 11=#DDCA72
+palette = 12=#86B8EA
+palette = 13=#C49ADD
+palette = 14=#7AD0DB
+palette = 15=#F2F5F7

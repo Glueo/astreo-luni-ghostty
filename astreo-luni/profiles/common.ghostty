@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ASTREO / LUNI · Common visual system · 2.5.4
+# Public layer: ceramic white / silver engineering surfaces.
+# Core layer: graphite / near-black deep-space material.
+# Status layer: restrained yellow-green action nodes.
+# Observation layer: cyan / blue data channels.
+# Private layer: violet / muted magenta spectrum accents.
+# ─────────────────────────────────────────────────────────────────────────────
+
+theme = dark:Astreo LUNI Dark,light:Astreo LUNI Light
+
+# Typography
+# - Terminal grid / code: Cascadia Code, with programming ligatures.
+# - Native window and tab titles: Cascadia Mono, without ligatures.
+font-family = ""
+font-family = Cascadia Code
+font-family = JetBrains Mono
+window-title-font-family = Cascadia Mono
+font-size = 14.5
+font-feature = +calt,-dlig
+adjust-cell-height = 7%
+adjust-cursor-thickness = 16%
+adjust-box-thickness = 5%
+adjust-icon-height = -3%
+grapheme-width-method = unicode
+minimum-contrast = 3.2
+faint-opacity = 0.70
+
+# Cursor — a single yellow-green engineering/status node.
+cursor-style = bar
+cursor-style-blink = false
+cursor-opacity = 0.96
+cursor-click-to-move = true
+
+# Window geometry — a quiet instrumentation panel, not a decorative HUD.
+window-padding-x = 18
+window-padding-y = 14
+window-padding-balance = true
+window-padding-color = background
+window-width = 124
+window-height = 38
+window-decoration = auto
+window-new-tab-position = current
+window-inherit-font-size = true
+resize-overlay = after-first
+resize-overlay-position = bottom-right
+resize-overlay-duration = 500ms
+
+# Material — nearly opaque technical glass. Light mode is low-glare ceramic
+# rather than pure white; dark mode is near-black graphite.
+background-opacity = 0.99
+background-opacity-cells = false
+background-blur = 12
+
+# Pane hierarchy — focused workcell clear, inactive workcells slightly receded.
+unfocused-split-opacity = 0.90
+split-preserve-zoom = navigation
+
+# Scrolling and pointer behavior. 64 MiB per surface is generous for research
+# logs without allowing every split to reserve an unnecessarily large history.
+scrollback-limit = 67108864
+scrollbar = system
+scroll-to-bottom = keystroke,no-output
+mouse-hide-while-typing = true
+mouse-shift-capture = never
+focus-follows-mouse = false
+
+# Selection and links — controlled, deliberate, and low-noise.
+selection-clear-on-typing = true
+selection-clear-on-copy = false
+copy-on-select = false
+right-click-action = context-menu
+link-url = true
+link-previews = osc8
+
+# Visual alerts only: no sound and no bell emoji in titles.
+bell-features = no-system,no-audio,attention,border,no-title
+progress-style = true
+desktop-notifications = true

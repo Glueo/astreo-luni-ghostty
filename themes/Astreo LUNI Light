@@ -1,0 +1,38 @@
+# Astreo / LUNI Light — CERAMIC WORKCELL day-shift console.
+# A low-glare industrial white surface with yellow-green action nodes.
+# The palette preserves the same semantic mapping as the dark theme.
+background = #E8EAE4
+foreground = #252A2D
+
+cursor-color = #718016
+cursor-text = #11150E
+
+selection-background = #D8E1A6
+selection-foreground = #1D2518
+
+split-divider-color = #A9B09F
+unfocused-split-fill = #DDE0D8
+
+search-background = #8D9C25
+search-foreground = #15190F
+search-selected-background = #A8D4D9
+search-selected-foreground = #193137
+
+# ANSI 0–15: dark pigments tuned for a light ceramic surface.
+# 2/10 = industrial yellow-green; 4/6 = data/observation; 5/13 = spectrum/private layer.
+palette = 0=#252A2D
+palette = 1=#A44655
+palette = 2=#667612
+palette = 3=#846718
+palette = 4=#315F8C
+palette = 5=#75548A
+palette = 6=#2A6F7A
+palette = 7=#5D6467
+palette = 8=#7C837D
+palette = 9=#C45D6E
+palette = 10=#8D9C25
+palette = 11=#AE8A25
+palette = 12=#4B7EAD
+palette = 13=#936DB0
+palette = 14=#3B8792
+palette = 15=#111517

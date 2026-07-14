@@ -1,0 +1,84 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# Optional compact profile: fewer modules, but workdir/state/input remain separate.
+add_newline = true
+scan_timeout = 30
+command_timeout = 1000
+format = """
+[╭─](bright-black)[ LUNI ](bold black bg:green)$fill$time
+[│](bright-black) [WORKCELL](bold green)  $directory
+[│](bright-black) [STATE](bright-black)     $conda$python$git_branch$git_state$git_status$cmd_duration$status
+[╰─](bright-black)$fill[ MANUAL CHANNEL ](bright-black)
+
+[ INPUT ](bold black bg:green) $character"""
+
+[fill]
+symbol = "─"
+style = "bright-black"
+
+[time]
+disabled = false
+format = "[ $time ]($style)"
+time_format = "%H:%M"
+style = "bright-black"
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style)"
+style = "bold cyan"
+read_only = "  READ-ONLY"
+read_only_style = "bold red"
+truncation_length = 8
+truncate_to_repo = false
+truncation_symbol = "…/"
+home_symbol = "~"
+
+[conda]
+format = "[ENV](bright-black) [$environment]($style)  "
+style = "bold green"
+ignore_base = true
+
+[python]
+format = "[PY](bright-black) [$version]($style)[ $virtualenv](dimmed yellow)  "
+style = "yellow"
+python_binary = ["python", "python3"]
+
+[git_branch]
+format = "[GIT](bright-black) [$branch]($style)  "
+style = "bold blue"
+symbol = ""
+
+[git_state]
+format = "[STATE](bright-black) [$state( $progress_current/$progress_total)]($style)  "
+style = "bold purple"
+
+[git_status]
+format = "[$all_status$ahead_behind]($style)  "
+style = "yellow"
+conflicted = "!${count} "
+ahead = "↑${count} "
+behind = "↓${count} "
+diverged = "↕↑${ahead_count}↓${behind_count} "
+untracked = "?${count} "
+stashed = "*${count} "
+modified = "~${count} "
+staged = "+${count} "
+renamed = "»${count} "
+deleted = "-${count} "
+typechanged = "T${count} "
+up_to_date = ""
+
+[cmd_duration]
+min_time = 1200
+format = "[ΔT](bright-black) [$duration]($style)  "
+style = "yellow"
+
+[status]
+disabled = false
+format = "[FAULT](bright-black) [$status]($style)  "
+style = "bold red"
+recognize_signal_code = true
+
+[character]
+success_symbol = "[❯](bold green) "
+error_symbol = "[❯](bold red) "
+vimcmd_symbol = "[❮](bold purple) "

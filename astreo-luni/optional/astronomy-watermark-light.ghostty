@@ -1,0 +1,6 @@
+# Optional sparse orbital/observational texture for Ceramic Workcell.
+background-image = ../assets/luni-orbit-grid-light.png
+background-image-opacity = 0.055
+background-image-position = center
+background-image-fit = cover
+background-image-repeat = false

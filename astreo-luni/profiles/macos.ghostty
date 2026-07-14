@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ASTREO / LUNI · macOS surface integration · 2.5.4
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Non-terminal Ghostty windows follow macOS. With the integrated tabs titlebar,
+# terminal titlebars derive their appearance from the active terminal background.
+window-theme = system
+window-save-state = always
+window-step-resize = true
+window-vsync = true
+
+# macOS-only optical compensation for Cascadia Code.
+font-thicken = true
+font-thicken-strength = 12
+
+# Integrated tab bar preserves a clean engineering-console silhouette.
+macos-titlebar-style = tabs
+macos-titlebar-proxy-icon = hidden
+macos-window-buttons = visible
+macos-window-shadow = true
+macos-non-native-fullscreen = false
+
+# Left Option behaves as terminal Alt; right Option remains available for Unicode.
+macos-option-as-alt = left
+macos-dock-drop-behavior = new-tab
+
+# Security controls remain visible rather than being hidden for aesthetics.
+macos-auto-secure-input = true
+macos-secure-input-indication = true
+macos-shortcuts = ask
+macos-hidden = never
+
+# Dock/app-switcher icon: aluminum research instrument with a spectrum display.
+macos-icon = custom-style
+macos-icon-frame = aluminum
+macos-icon-ghost-color = #D9DEE5
+macos-icon-screen-color = #090C11,#334B5C,#64607E,#A9B52B
+
+quick-terminal-screen = mouse
+quick-terminal-animation-duration = 0.16

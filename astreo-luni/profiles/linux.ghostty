@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ASTREO / LUNI · Linux / GTK surface integration
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Match the native UI to terminal colors without excessive chrome.
+window-theme = ghostty
+window-show-tab-bar = auto
+window-subtitle = working-directory
+
+gtk-single-instance = detect
+gtk-titlebar = true
+gtk-titlebar-style = tabs
+gtk-tabs-location = top
+gtk-toolbar-style = raised-border
+gtk-wide-tabs = false
+gtk-titlebar-hide-when-maximized = false
+app-notifications = no-clipboard-copy,config-reload
+
+# Per-surface process isolation when systemd is available.
+linux-cgroup = single-instance
+linux-cgroup-hard-fail = false
+
+# Wayland quick-terminal identity and placement.
+gtk-quick-terminal-layer = top
+gtk-quick-terminal-namespace = luni-facility-console

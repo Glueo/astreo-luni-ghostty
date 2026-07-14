@@ -1,0 +1,6 @@
+# Optional Cascadia Code without programming ligatures.
+# Glyph design remains Cascadia Code, but shaping behaves like Cascadia Mono.
+font-family = ""
+font-family = Cascadia Code
+font-family = JetBrains Mono
+font-feature = -calt,-liga,-dlig

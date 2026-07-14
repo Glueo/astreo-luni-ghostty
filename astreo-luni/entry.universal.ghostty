@@ -1,0 +1,4 @@
+# Astreo / LUNI — installed universal entry · profile 2.5.4
+config-file = profiles/common.ghostty
+config-file = profiles/workflow.ghostty
+config-file = profiles/keybinds.ghostty

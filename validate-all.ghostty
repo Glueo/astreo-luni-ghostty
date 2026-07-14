@@ -1,0 +1,10 @@
+# Astreo / LUNI — package validation entry · profile 2.5.4
+# Load every distributed profile layer once in one Ghostty parser invocation.
+
+config-file = astreo-luni/profiles/common.ghostty
+config-file = astreo-luni/profiles/workflow.ghostty
+config-file = astreo-luni/profiles/keybinds.ghostty
+config-file = astreo-luni/profiles/keybinds-macos.ghostty
+config-file = astreo-luni/profiles/keybinds-linux.ghostty
+config-file = astreo-luni/profiles/macos.ghostty
+config-file = astreo-luni/profiles/linux.ghostty

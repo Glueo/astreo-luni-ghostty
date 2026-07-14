@@ -1,0 +1,6 @@
+# ASTREO / LUNI · Linux / GTK keybindings · 2.5.4
+
+# Linux global keybindings are compositor-dependent and Ghostty's `global:`
+# prefix is macOS-only, so the facility console shortcut is application-local.
+keybind = ctrl+backquote=toggle_quick_terminal
+keybind = ctrl+shift+e=write_scrollback_file:open
