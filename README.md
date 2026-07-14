@@ -13,10 +13,12 @@
 - 固定状态层重构为四行完整外框：独立顶边、两行内容和独立底边，真正把状态舱整体包起来。
 - 不再使用百分比 `width`、对齐区和超长硬编码横线等待 tmux 裁切；每行按实际 `window_width` 计算重复 cell，四角与左右边框固定保留。
 - 112/82/52 列三档主动降低信息密度，并在 132 列增加天文扩展；52、64、72、82、90、112、120、131、132、160 列均由原生 tmux 注入长字段验证。
-- 132 列以上在 OBS 本地时钟前加入六位实时 UTC 儒略日期；每秒用 tmux 内建格式换算，不启动常驻或周期性外部进程。
+- 132 列以上在 TIME 本地时钟前加入六位实时 UTC 儒略日期；每秒用 tmux 内建格式换算，不启动常驻或周期性外部进程。
 - 窄档不再把 pane/交互状态压成无上下文的 `CELL` 和孤立绿点：单 pane 显示 `OBS CELL`，分屏后才显示有定位意义的 `CELL n`，下一行固定显示 `EXIT n · ● READY`。
-- 状态语言改为 `INSTRUMENT`、`EVIDENCE`、`OBSERVATION CELL`、`MANUAL CHANNEL`，强化“星澈正在值守深空设施”的角色视角。
-- 响应式标签只做同源缩写：`INSTRUMENT→INST`、`EVIDENCE→EVID`、`MANUAL CHANNEL→MAN CH`；不再用 `SYS/VCS/INPUT` 改变字段语义，空余宽度优先还给数据。
+- 状态语言统一为 `INSTRUMENT`、`EVIDENCE`、`OBSERVATION CELL`、`OPERATOR CHANNEL`；TIME 专用于时钟，OBS 专用于工作舱。
+- 响应式标签只做同源缩写：`INSTRUMENT→INST`、`EVIDENCE→EVID`、`OPERATOR CHANNEL→OP CH`；不再用 `SYS/VCS/INPUT` 改变字段语义，空余宽度优先还给数据。
+- 普通 TIME 在所有宽度统一显示秒；ARCHIVE 三档顶轨都以粉色 `ARCHIVE/ARCH/ARC HH:MM:SS` 替代 TIME。历史日期和时间从 `top_line_time` 的完整历史时间字符串中提取，不再使用会被外层 strftime 误替换成当前时钟的 `%H/%M/%S`；132 列以上使用深色 JD/TIME 标签和分隔符、粉色数值，拖动时三者一起回溯。第三行以 `MEMORY TRACE/TRACE [position/limit]` 承载历史位置，pane 内容区的 tmux 原生旧提示被关闭，也不读取或暴露历史行内容。
+- short LOC 改为从 `~/…/` 或 `/…/` 坐标锚点指向仓库与当前 leaf，并在超长时同时保留两端。
 - Conda 明确显示为 `CONDA <name> · PY <version>`，包括 base；窄档优先保留环境名与 Python。
 - 移除 Codex/Claude 等工具专属检测，终端人格不再依赖外部 CLI，也不需要额外进程树轮询。
 - 使用 tmux 原生 `destroy-unattached on` 管理 workcell 生命周期，并在 launcher/安装器中安全清理旧版遗留的 detached `workcell-*`。
@@ -25,10 +27,10 @@
 - LUNI Shell 层现在只作用于 Ghostty 和隔离状态舱；macOS Terminal.app、IDE 与 SSH 恢复各自原生 prompt，不再继承早期完整皮肤。
 
 ```text
-╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · OBS 07-15 · 11:46 ─╮
+╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · TIME 07-15 · 11:46:08 ─╮
 │ INSTRUMENT CONDA research · PY 3.13.5                    OBSERVATION CELL │
 │ ◆ EVIDENCE BRANCH main +2 ~1 ?1                    ΔT 4.8s · ● READY │
-╰─ LOC ~/Projects/astreo-luni-ghostty/shell ───────────── MANUAL CHANNEL ─╯
+╰─ LOC ~/Projects/astreo-luni-ghostty/shell ──────────── OPERATOR CHANNEL ─╯
 
 [ INPUT ] ❯
 ```
@@ -217,7 +219,7 @@ exec zsh
 conda config --set changeps1 false
 ```
 
-这只关闭 Conda 对提示符的重复改写，环境仍可正常使用，非 `base` 环境会显示在固定 `RUNTIME` 区。如果连 `base` 自动激活也不需要，可另外执行：
+这只关闭 Conda 对提示符的重复改写，环境仍可正常使用；`base` 与命名环境都会在固定 `INSTRUMENT` 区显示为 `CONDA name · PY version`。如果不需要自动激活 base，可另外执行：
 
 ```sh
 conda config --set auto_activate false

@@ -2,7 +2,7 @@
 
 ## 2.7.0
 
-- 将固定状态层改为四行完整观测舱：身份顶轨、INSTRUMENT、EVIDENCE 和 LOC/MANUAL CHANNEL 底轨。
+- 将固定状态层改为四行完整观测舱：身份顶轨、INSTRUMENT、EVIDENCE 和 LOC/OPERATOR CHANNEL 底轨。
 - 移除百分比分区、align 区域和依赖裁切的硬编码长横线；使用 tmux `R` 重复格式、显示宽度与整数运算生成精确全宽边框。
 - 新增 112/82/52 列响应式层级，并以 52–160 列、超长环境/分支/路径完成原生渲染回归。
 - 移除 Codex/Claude 工具专属状态，让主题保持为独立、稳定的 ASTREO/LUNI 深空设施界面。
@@ -14,8 +14,12 @@
 - 132 列以上增加由 tmux 内建 epoch 算术每秒换算的六位 UTC 儒略日期，不引入外部轮询进程。
 - 将 Starship、dashboard bridge 与 LUNI 语法着色限定在 Ghostty/LUNI tmux 内，macOS Terminal.app 与其他终端恢复原生 shell 外观。
 - 窄档单 pane 改为 `OBS CELL`，分屏后才显示有定位意义的 `CELL n`；同时恢复上一条命令状态码和 `● READY` 文案。
-- 统一响应式标签语义，仅使用 `INSTRUMENT→INST`、`EVIDENCE→EVID`、`MANUAL CHANNEL→MAN CH` 的同源缩写，并把释放空间用于 Git state 与更长 LOC。
+- 统一响应式标签语义，仅使用 `INSTRUMENT→INST`、`EVIDENCE→EVID`、`OPERATOR CHANNEL→OP CH` 的同源缩写，并把释放空间用于 Git state 与更长 LOC。
 - Conda 上下文改为 `CONDA name · PY version`，包括 base，窄档也优先保留环境名与 Python。
+- 时间标签由 OBS 改为 TIME，避免与 OBSERVATION CELL 重名；窄档 LUNI 后恢复与宽档相同的状态节点。
+- 普通 TIME 在全部宽度统一显示秒。ARCHIVE 三档顶轨都以粉色 `ARCHIVE/ARCH/ARC HH:MM:SS` 显示当前历史视图顶行的 `top_line_time`；历史日期与时钟改从 tmux 的历史 ctime 字符串提取，避免 `%H/%M/%S` 被外层 strftime 错换成当前时间。132 列以上保留自适应深色 JD/TIME，由同一历史 epoch 同步换算六位 JD、日期与时间；原生 copy position/limit 移到第三行 `MEMORY TRACE/TRACE` 后，并关闭 pane 内重复提示。
+- short LOC 改为带 `~/…/` 或 `/…/` 锚点的 root→leaf 顺序，并为仓库与当前目录分别保留截断预算。
+- 浅色主题降低陶瓷背景亮度并去饱和黄绿、冰青、蓝紫与选区颜色，减少长时间使用的刺激感。
 
 ## 2.6.1
 

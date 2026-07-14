@@ -8,7 +8,7 @@
 | `ASTREO // DEEP-SPACE SYSTEMS` | 宽屏操作员/设施标题；中屏缩为 `ASTREO`，窄屏隐藏。 |
 | `● / ◆ / ◇` | 当前证据信号：绿色 clean/standby，黄色有改动，紫色有 Git 深层操作，红色有冲突。 |
 | `JD 2461236.365800` | 132 列以上显示的 UTC 儒略日期；由 Unix epoch 在 tmux 内建格式中换算，每秒刷新，不启动外部进程。 |
-| `OBS` | Observation clock；宽屏显示月日和时间，中窄屏只显示时间。 |
+| `TIME` | 当前时钟；112 列以上显示月日和 `HH:MM:SS`，较窄屏显示 `HH:MM:SS`，避免与 `OBS CELL` 混淆。 |
 
 第一行同时是完整顶边。身份、时间缩短时，空出的 cell 会自动转化为连续轨道线。
 
@@ -59,7 +59,9 @@
 | `EXIT n` | 中屏退出证据。 |
 | `EXIT n · ● READY` | 82 列以下始终保留上一条命令状态码与可输入状态，不再压缩成孤立绿点。 |
 | `● READY` | 当前 shell 可以接受输入，可与上一条命令的退出证据同时存在。 |
-| `ARCHIVE // MEMORY TRACE` | 当前 pane 正在浏览 tmux 历史；中窄屏缩为 `ARCHIVE`。 |
+| `ARCHIVE 12:34:56` | 当前 pane 正在浏览 tmux 历史；中屏缩为 `ARCH`，窄屏缩为 `ARC`，三档均保留秒数并统一使用粉色。时间来自 copy mode 的 `top_line_time`，即当前历史视图顶行进入 scrollback 时的时间，会随拖动位置变化。 |
+| `ARCHIVE · JD 2461236.365800 · TIME 07-15 · 12:34:56` | 132 列以上的 ARCHIVE 天文时间扩展；ARCHIVE 与三组数值为粉色，JD/TIME 标签和字段间分隔符使用自适应深色前景。宽屏保留秒数，让同一分钟内的历史移动也可见；JD、日期与时间都由同一个历史行 epoch 产生。若尚未滚入历史区且时间为 0，只显示 ARCHIVE 标签。 |
+| `MEMORY TRACE [120/4096]` | 历史证据轨及当前/总历史位置，数字使用 tmux 的 copy position/limit；中窄屏同义缩为 `TRACE [120/4096]`。tmux 原生的 pane 内位置提示已关闭，避免在 `CHANNEL` 下方重复显示。 |
 
 ## 第四行：LOC 与输入通道
 
@@ -67,9 +69,9 @@
 |---|---|---|
 | 112 列及以上 | full，最多 60 cell | `~/Projects/astreo-luni-ghostty/shell` |
 | 82–111 列 | medium，最多 38 cell | `~/…/astreo-luni-ghostty/shell` |
-| 52–81 列 | short，最多 22 cell | `astreo-luni-ghostty/…/shell` |
+| 52–81 列 | short，最多 32 cell | `~/…/astreo-luni-ghostty/…/shell` |
 
-`MANUAL CHANNEL` 在中屏缩为 `MANUAL CH`、窄屏缩为 `MAN CH`，始终表示最终判断与命令由使用者发出。第四行是独立底轨，不再让 LOC 充当一段可能被裁掉的装饰线。
+`OPERATOR CHANNEL` 在中屏缩为 `OPERATOR CH`、窄屏缩为 `OP CH`。它不是网络通道，而是“当前命令控制权属于人类操作员”的设施语义。第四行是独立底轨，不再让 LOC 充当一段可能被裁掉的装饰线。
 
 ## Shell 输入提示
 

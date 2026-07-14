@@ -3,10 +3,10 @@
 ## 推荐：Fixed Dashboard
 
 ```text
-╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · OBS 07-15 · 11:46 ─╮
+╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · TIME 07-15 · 11:46 ─╮
 │ INSTRUMENT CONDA research · PY 3.13.5                     OBSERVATION CELL │
 │ ◆ EVIDENCE BRANCH main +2 ~1 ?1                       ΔT 4.8s · ● READY │
-╰─ LOC ~/Projects/hk-state-system/src ───────────────────── MANUAL CHANNEL ─╯
+╰─ LOC ~/Projects/hk-state-system/src ──────────────────── OPERATOR CHANNEL ─╯
 
 [ INPUT ] ❯ python analysis.py --input prices.parquet --window 20
 ```
@@ -30,8 +30,8 @@
 | `ΔT` | 上一条耗时超过 1.2 秒的命令 |
 | `EXIT n` | 上一条命令非零退出，不等同于系统故障 |
 | `READY` | 当前 pane 可以接受输入 |
-| `ARCHIVE // MEMORY TRACE` | 当前 pane 正处于 tmux 历史/复制模式 |
-| `MANUAL CHANNEL` | 命令与最终判断由操作员发出 |
+| `ARCHIVE/ARCH/ARC [position/limit]` | 当前 pane 正处于 tmux 历史模式；顶轨替代 TIME 显示浏览位置 |
+| `OPERATOR CHANNEL` | 命令与最终判断由人类操作员发出，不表示网络连接 |
 
 Conda 环境明确显示为 `CONDA name · PY x.y.z`；窄屏仍优先保留环境名和 Python，只截断较低优先级工具链。
 

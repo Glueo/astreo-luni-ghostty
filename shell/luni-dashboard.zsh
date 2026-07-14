@@ -154,37 +154,80 @@ _luni_dashboard_git() {
   REPLY="$root"
 }
 
+_luni_dashboard_short_path() {
+  local prefix="$1" anchor="$2" separator="$3" leaf="$4" limit=32
+  local fixed=0 available=0 leaf_budget=0 anchor_budget=0
+
+  if [[ -z $leaf ]]; then
+    available=$(( limit - ${#prefix} ))
+    if (( ${#anchor} > available )); then
+      anchor="${anchor[1,$(( available - 1 ))]}…"
+    fi
+    REPLY="$prefix$anchor"
+    return 0
+  fi
+
+  fixed=$(( ${#prefix} + ${#separator} ))
+  available=$(( limit - fixed ))
+  leaf_budget=${#leaf}
+  (( leaf_budget > 12 )) && leaf_budget=12
+  anchor_budget=$(( available - leaf_budget ))
+  if (( anchor_budget < 6 )); then
+    anchor_budget=6
+    leaf_budget=$(( available - anchor_budget ))
+  fi
+  if (( ${#anchor} > anchor_budget )); then
+    anchor="${anchor[1,$(( anchor_budget - 1 ))]}…"
+  fi
+  if (( ${#leaf} > leaf_budget )); then
+    leaf="…${leaf[-$(( leaf_budget - 1 )),-1]}"
+  fi
+  REPLY="$prefix$anchor$separator$leaf"
+}
+
 _luni_dashboard_location() {
   local workcell="$1" project_root="$2"
-  local root_display='' relative='' medium='' short=''
+  local relative='' medium='' short='' prefix='' anchor='' leaf='' separator='/'
+  local physical_pwd="${PWD:A}" physical_home="${HOME:A}"
 
   if (( _LUNI_PROJECT_IS_GIT )); then
-    if [[ $project_root == $HOME ]]; then
-      root_display='~'
-    elif [[ $project_root == "$HOME/"* ]]; then
-      root_display="~/${project_root#$HOME/}"
-    else
-      root_display="$project_root"
-    fi
-    relative="${PWD#$project_root}"
-    if [[ $project_root == "$HOME/"* ]]; then
+    relative="${physical_pwd#$project_root}"
+    if [[ $project_root == $physical_home ]]; then
+      medium="~${relative}"
+      if [[ -n $relative ]]; then
+        _luni_dashboard_short_path '~/…/' "${PWD:h:t}" '/' "${PWD:t}"
+        short="$REPLY"
+      else
+        short='~'
+      fi
+    elif [[ $project_root == "$physical_home/"* ]]; then
       medium="~/…/${project_root:t}${relative}"
+      prefix='~/…/'
     else
-      medium="…/${project_root:t}${relative}"
+      medium="/…/${project_root:t}${relative}"
+      prefix='/…/'
     fi
-    if [[ -n $relative ]]; then
-      short="${project_root:t}/…/${PWD:t}"
-    else
-      short="${project_root:t}"
+    if [[ -n $prefix ]]; then
+      anchor="${project_root:t}"
+      if [[ -z $relative ]]; then
+        _luni_dashboard_short_path "$prefix" "$anchor" '' ''
+      else
+        leaf="${PWD:t}"
+        [[ ${physical_pwd:h} == $project_root ]] || separator='/…/'
+        _luni_dashboard_short_path "$prefix" "$anchor" "$separator" "$leaf"
+      fi
+      short="$REPLY"
     fi
   else
     medium="$workcell"
     if [[ $PWD == $HOME ]]; then
       short='~'
     elif [[ $PWD == "$HOME/"* ]]; then
-      short="~/…/${PWD:h:t}/${PWD:t}"
+      _luni_dashboard_short_path '~/…/' "${PWD:h:t}" '/' "${PWD:t}"
+      short="$REPLY"
     else
-      short="…/${PWD:h:t}/${PWD:t}"
+      _luni_dashboard_short_path '/…/' "${PWD:h:t}" '/' "${PWD:t}"
+      short="$REPLY"
     fi
   fi
 

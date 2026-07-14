@@ -13,8 +13,11 @@
 - 检查 112/82/52 列三档身份、INSTRUMENT、EVIDENCE、LOC 与通道文案。
 - 检查 132 列 JD 阈值与 Unix epoch 0 = JD 2440587.500000 基准，确认六位计算不依赖外部进程或本地时区。
 - 检查窄档单 pane 使用 `OBS CELL`，分屏后才使用 `CELL n`，并始终保留 `EXIT n` 与 `● READY`。
-- 检查响应式标签仅做 `INSTRUMENT→INST`、`EVIDENCE→EVID`、`MANUAL CHANNEL→MAN CH` 的同义缩写；52 列仍保留 OBS 与完整 Python 版本，64 列开始恢复 Git state。
+- 检查响应式标签仅做 `INSTRUMENT→INST`、`EVIDENCE→EVID`、`OPERATOR CHANNEL→OP CH` 的同义缩写；52 列仍保留 TIME、LUNI 状态节点与完整 Python 版本，64 列开始恢复 Git state。
 - 检查 Conda（包括 base）呈现为 `CONDA name · PY x.y.z`；过长环境名在窄档中间截断，不牺牲 Python 版本。
+- 检查 short LOC 保留 `~/…/` 或 `/…/` 锚点、仓库身份和当前 leaf，不依赖 tmux 从右侧直接截断。
+- 原生写入相隔两秒、带 tmux 行时间的两批 scrollback 后进入 copy mode，确认三档顶轨的 `HH:MM:SS` 精确等于各自 `top_line_time`，而不是当前时钟；132 列以上由同一历史 epoch 同时产生 JD、日期与时间。普通 TIME 同样在所有宽度保留秒；第三行以 `MEMORY TRACE [position/limit]` 显示历史位置，pane 内原生重复提示为空。
+- 浅色主题正文对比保持高于 7:1，光标、选区与两类搜索表面对比保持高于 4.5:1，同时限制陶瓷背景峰值亮度并降低 ANSI 亮色饱和度。
 - 验证 LUNI Shell 只在 Ghostty/LUNI tmux 中启用；Apple Terminal 环境不设置 LUNI Starship 或语法高亮。
 - 确认 tmux 配置不包含 Codex/Claude 或 `pane_current_command` 等工具专属逻辑。
 - 使用 `destroy-unattached on` 与 `exit-empty on` 管理 session，并显式清除旧 `client-detached` hook。

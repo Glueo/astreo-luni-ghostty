@@ -205,7 +205,7 @@ if [ -n "$conda_bin" ]; then
     *) warn "Conda changeps1=$conda_changeps1; run: conda config --set changeps1 false" ;;
   esac
   case "$conda_auto" in
-    True|true) ok 'Conda base auto-activation is on; base remains active but visually hidden' ;;
+    True|true) ok 'Conda base auto-activation is on; INSTRUMENT reports it as CONDA base with Python' ;;
     False|false) ok 'Conda base auto-activation is off' ;;
   esac
 fi

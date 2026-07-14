@@ -1,38 +1,38 @@
 # Astreo / LUNI Light — CERAMIC WORKCELL day-shift console.
-# A low-glare industrial white surface with yellow-green action nodes.
+# A shaded ceramic surface with muted olive action nodes and low-chroma data inks.
 # The palette preserves the same semantic mapping as the dark theme.
-background = #E8EAE4
-foreground = #252A2D
+background = #DCDFD9
+foreground = #303537
 
-cursor-color = #718016
-cursor-text = #11150E
+cursor-color = #7F8B46
+cursor-text = #171B1D
 
-selection-background = #D8E1A6
-selection-foreground = #1D2518
+selection-background = #C9CFB9
+selection-foreground = #252A2C
 
-split-divider-color = #A9B09F
-unfocused-split-fill = #DDE0D8
+split-divider-color = #989F99
+unfocused-split-fill = #D2D5CF
 
-search-background = #8D9C25
-search-foreground = #15190F
-search-selected-background = #A8D4D9
-search-selected-foreground = #193137
+search-background = #87915B
+search-foreground = #171A13
+search-selected-background = #B8CDD0
+search-selected-foreground = #203437
 
 # ANSI 0–15: dark pigments tuned for a light ceramic surface.
 # 2/10 = industrial yellow-green; 4/6 = data/observation; 5/13 = spectrum/private layer.
-palette = 0=#252A2D
-palette = 1=#A44655
-palette = 2=#667612
-palette = 3=#846718
-palette = 4=#315F8C
-palette = 5=#75548A
-palette = 6=#2A6F7A
-palette = 7=#5D6467
-palette = 8=#7C837D
-palette = 9=#C45D6E
-palette = 10=#8D9C25
-palette = 11=#AE8A25
-palette = 12=#4B7EAD
-palette = 13=#936DB0
-palette = 14=#3B8792
-palette = 15=#111517
+palette = 0=#303537
+palette = 1=#9F5661
+palette = 2=#626D35
+palette = 3=#806C3E
+palette = 4=#416584
+palette = 5=#735F82
+palette = 6=#3D7078
+palette = 7=#62686A
+palette = 8=#777E7A
+palette = 9=#AD6672
+palette = 10=#7F8B46
+palette = 11=#8E7A47
+palette = 12=#547795
+palette = 13=#806E91
+palette = 14=#4A7A81
+palette = 15=#171B1D

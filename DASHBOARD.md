@@ -5,20 +5,20 @@
 Starship 只能生成 shell prompt，无法把状态固定在屏幕顶部。LUNI 使用独立 tmux 状态层，把观测信息与滚动历史彻底分开：
 
 ```text
-╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · OBS 07-15 · 11:46 ─╮
+╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · TIME 07-15 · 11:46:08 ─╮
 │ INSTRUMENT CONDA research · PY 3.13.5                    OBSERVATION CELL │
 │ ◆ EVIDENCE BRANCH main +2 ~1 ?1                    ΔT 4.8s · ● READY │
-╰─ LOC ~/Projects/hk-state-system/src ─────────────────── MANUAL CHANNEL ─╯
+╰─ LOC ~/Projects/hk-state-system/src ────────────────── OPERATOR CHANNEL ─╯
 
 [ INPUT ] ❯ python analysis.py --input prices.parquet --window 20
 ```
 
 四行分别承担：
 
-1. `LUNI / ASTREO / JD / OBS`：身份、设施角色、UTC 儒略日期和本地观测时间；
+1. `LUNI / ASTREO / JD / TIME`：身份、设施角色、UTC 儒略日期和本地时钟；
 2. `INSTRUMENT`：当前命名环境与有项目证据的工具链；
 3. `EVIDENCE`：Git、命令耗时、退出证据与输入状态；
-4. `LOC / MANUAL CHANNEL`：空间坐标与完整底边。
+4. `LOC / OPERATOR CHANNEL`：空间坐标、操作员控制权与完整底边。
 
 外框不是依靠终端裁切形成。每一行都由左右固定片段和按实际 `window_width` 计算的重复 cell 组成，因此四角、左右边框和底轨始终拥有固定位置。
 
@@ -26,10 +26,10 @@ Starship 只能生成 shell prompt，无法把状态固定在屏幕顶部。LUNI
 
 状态舱按列宽主动降低信息密度：
 
-- 132 列及以上：在完整 ASTREO 与本地 OBS 时钟之外增加实时 UTC 儒略日期；
+- 132 列及以上：在完整 ASTREO 与本地 TIME 时钟之外增加实时 UTC 儒略日期；
 - 112–131 列：完整 ASTREO 标题、日期时间、较长环境/工具链、完整证据和 full LOC；
-- 82–111 列：缩短数据长度，结构标签仍使用完整 `INSTRUMENT / EVIDENCE`，底轨只把 `MANUAL CHANNEL` 同义缩为 `MANUAL CH`；
-- 52–81 列：标签同义缩为 `INST / EVID / MAN CH`，优先保留 Conda+Python、Git operation/state、单 pane `OBS CELL`、完整 `EXIT n · ● READY` 和更长 short LOC；
+- 82–111 列：缩短数据长度，结构标签仍使用完整 `INSTRUMENT / EVIDENCE`，底轨只把 `OPERATOR CHANNEL` 同义缩为 `OPERATOR CH`；
+- 52–81 列：标签同义缩为 `INST / EVID / OP CH`；LUNI 后仍保留状态节点，并优先保留 Conda+Python、Git operation/state、单 pane `OBS CELL`、完整 `EXIT n · ● READY` 和带坐标锚点的 short LOC；
 - 52 列以下仍会保持边框语法，但属于极端窗口，不保证所有字段具有决策价值。
 
 自检会在 52、64、72、82、90、112、120、131、132、160 列注入超长环境、分支和路径，逐行检查 cell 宽度、JD 阈值与闭合字符。
@@ -79,7 +79,8 @@ exec zsh
 ## 滚屏与导出
 
 - 鼠标滚轮：浏览 tmux 历史；
-- `Ctrl+B` 后按 `[`：进入 `ARCHIVE // MEMORY TRACE`；
+- `Ctrl+B` 后按 `[`：进入 ARCHIVE；三档顶轨都用粉色 `ARCHIVE/ARCH/ARC HH:MM:SS` 替代 TIME，时间取自当前历史视图顶行；132 列以上扩展为粉色 `ARCHIVE`，深色 `JD/TIME` 标签与分隔符，以及粉色 JD、日期、时间数值，三组数值随回溯位置一起变化；第三行用 `MEMORY TRACE/TRACE [position/limit]` 显示历史位置；
+- tmux 原生绘制在 pane 内容区、位于 `CHANNEL` 下方的旧位置提示已关闭，避免同一份历史位置出现两次；
 - `q` 或 `Esc`：返回输入；
 - `luni-log`：导出当前 pane 的完整历史。
 
@@ -94,3 +95,5 @@ Ghostty 的 `Cmd/Ctrl + Shift + E` 继续用于普通非 tmux 模式。
 - `Ctrl+B` 后按 `[`：浏览历史。
 
 项目、Git 和命令数据只在 shell 返回 prompt 时更新；tmux 每秒重绘本地时钟，并用内建浮点格式换算六位 JD，不启动语言工具、外部日期命令或进程树扫描。
+
+tmux 会在终端行进入 scrollback 时为其保存秒级 Unix 时间。ARCHIVE 使用 copy mode 的 `top_line_time` 读取当前历史视图顶行的时间；日期和时钟从 tmux 已经生成的历史 ctime 字符串中提取，JD 由同一历史 epoch 在 tmux 内建算术中换算，因此拖动历史时三者会同步回溯。这里刻意不在 ARCHIVE 中使用 `%H/%M/%S`，避免 status-format 的外层 strftime 把它重新解释成当前时钟。刚进入 copy mode、尚未滚入历史区且 `top_line_time=0` 时只显示 ARCHIVE 标签。

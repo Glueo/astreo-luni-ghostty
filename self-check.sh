@@ -234,11 +234,23 @@ for theme in ("Astreo LUNI Light", "Astreo LUNI Dark"):
         if ratio < 7:
             errors.append(f"{theme}: foreground/background contrast too low ({ratio:.2f})")
         notes.append(f"{theme} foreground contrast {ratio:.2f}:1")
+    for surface, ink, label in (
+        ("cursor-color", "cursor-text", "cursor"),
+        ("selection-background", "selection-foreground", "selection"),
+        ("search-background", "search-foreground", "search"),
+        ("search-selected-background", "search-selected-foreground", "selected search"),
+    ):
+        if surface in values and ink in values:
+            ratio = contrast(values[surface], values[ink])
+            if ratio < 4.5:
+                errors.append(f"{theme}: {label} contrast too low ({ratio:.2f})")
 
 light_bg = theme_values.get("Astreo LUNI Light", {}).get("background")
 dark_bg = theme_values.get("Astreo LUNI Dark", {}).get("background")
 if light_bg and luminance(light_bg) < 0.72:
     errors.append("light theme background is not a ceramic/off-white surface")
+if light_bg and luminance(light_bg) > 0.80:
+    errors.append("light theme background is too luminous for a low-glare work surface")
 if dark_bg and luminance(dark_bg) > 0.02:
     errors.append("dark theme background is not near-black graphite")
 
@@ -328,6 +340,8 @@ if "functions[_zsh_highlight]" not in zsh_text:
 dashboard_zsh = (root / "shell/luni-dashboard.zsh").read_text(encoding="utf-8")
 dashboard_tmux = (root / "tmux/luni-dashboard.conf").read_text(encoding="utf-8")
 cleanup_text = (root / "shell/luni-session-cleanup.sh").read_text(encoding="utf-8")
+top_right_line = next((line for line in dashboard_tmux.splitlines() if line.startswith("set -g @luni_top_right ")), "")
+evidence_right_line = next((line for line in dashboard_tmux.splitlines() if line.startswith("set -g @luni_evidence_right ")), "")
 for token in ("-L astreo-luni", "TERM_PROGRAM:-} == ghostty", "TMUX_PANE", "@luni_workcell", "start-server", "source-file", "_luni_session", "luni-session-cleanup.sh"):
     if token not in dashboard_zsh:
         errors.append(f"fixed-dashboard bridge missing isolation/state token {token}")
@@ -338,7 +352,8 @@ for token in (
     "@luni_epoch", "2440587.5", "#{T:@luni_epoch}",
     "@luni_context_full", "@luni_vcs_branch", "@luni_exit", "@luni_status", "@luni_signal",
     "● READY", "REVIEW EXIT #{@luni_exit}", "window_width", "window_panes",
-    "MEMORY TRACE", "OBSERVATION CELL", "MANUAL CHANNEL", "EVIDENCE",
+    "MEMORY TRACE", "OBSERVATION CELL", "OPERATOR CHANNEL", "EVIDENCE", "TIME ",
+    "copy_position", "copy_position_limit", "pane_in_mode", 'copy-mode-position-format ""',
     "#{R:─", "#{R: ", "#{e|>=:", "#{e|-:", "#{w:",
     "╭─", "─╮", "│", "╰─", "─╯",
 ):
@@ -346,6 +361,21 @@ for token in (
         errors.append(f"tmux dashboard missing fixed-status token {token}")
 if "colour10" not in dashboard_tmux or "colour14" not in dashboard_tmux:
     errors.append("tmux dashboard is not using theme-adaptive ANSI semantic colours")
+if "copy_position" in top_right_line:
+    errors.append("ARCHIVE top rail still duplicates the history position")
+if "%H:%M" not in top_right_line or "2440587.5" not in top_right_line:
+    errors.append("ARCHIVE top rail is missing its current observation clock")
+for token in ("top_line_time", "#{E:@luni_history_clock}", "#{E:@luni_history_date}", "#[fg=default]· #[bold]JD", "#[fg=default]· #[bold]TIME"):
+    if token not in top_right_line:
+        errors.append(f"ARCHIVE top rail missing historical-time token {token}")
+for token in ("set -g @luni_history_clock", "set -g @luni_history_date", "#{t:top_line_time}"):
+    if token not in dashboard_tmux:
+        errors.append(f"tmux dashboard missing safe historical clock token {token}")
+if "t/f/" in top_right_line:
+    errors.append("ARCHIVE clock still uses strftime percent tokens that can become current time")
+for token in ("MEMORY TRACE", "copy_position", "copy_position_limit"):
+    if token not in evidence_right_line:
+        errors.append(f"MEMORY TRACE rail missing history token {token}")
 if "pane_current_command" in dashboard_tmux or "CODEX" in dashboard_tmux or "CLAUDE" in dashboard_tmux:
     errors.append("tmux dashboard retains tool-specific process personalization")
 if "width=" in dashboard_tmux or "align=" in dashboard_tmux:
@@ -354,7 +384,7 @@ if "kill-session" in dashboard_tmux:
     errors.append("tmux dashboard retains manual detach-time session killing")
 if "new-session -A" in dashboard_zsh:
     errors.append("fixed-dashboard launcher may reattach a stale copy-mode session")
-for token in ("#{=/60/…:@luni_loc_full}", "#{=/38/…:@luni_loc_medium}", "#{=/28/…:@luni_loc_short}"):
+for token in ("#{=/60/…:@luni_loc_full}", "#{=/38/…:@luni_loc_medium}", "#{=/32/…:@luni_loc_short}"):
     if token not in dashboard_tmux:
         errors.append(f"tmux dashboard missing responsive LOC form {token}")
 for token in ("ASTREO // DEEP-SPACE SYSTEMS", "[ LUNI ]", "LOC ", "LOCAL INSTRUMENT", "INSTRUMENT ", "INST ", "EVIDENCE ", "EVID "):
@@ -362,6 +392,8 @@ for token in ("ASTREO // DEEP-SPACE SYSTEMS", "[ LUNI ]", "LOC ", "LOCAL INSTRUM
         errors.append(f"tmux dashboard missing responsive-layout token {token}")
 if "_LUNI_RUNTIME_CACHE_KEY" not in dashboard_zsh or "_LUNI_RUNTIME_CACHE_TOOLS" not in dashboard_zsh:
     errors.append("fixed-dashboard runtime version detection is not cached")
+if 'physical_pwd="${PWD:A}"' not in dashboard_zsh:
+    errors.append("fixed-dashboard LOC does not normalize logical and physical paths")
 for token in ("_LUNI_PROJECT_IS_GIT", "@luni_loc_full", "@luni_loc_medium", "@luni_loc_short", "@luni_signal", "@luni_context_full", "@luni_context_short"):
     if token not in dashboard_zsh:
         errors.append(f"fixed-dashboard bridge missing location/signal token {token}")
@@ -369,7 +401,7 @@ for token in ("workcell-*", "session_attached", "if-shell -F", "kill-session -t"
     if token not in cleanup_text:
         errors.append(f"session cleanup helper missing safety token {token}")
 field_guide = (root / "STATUS-FIELDS.md").read_text(encoding="utf-8")
-for token in ("LOC", "STANDBY", "CELL n", "MEMORY TRACE", "EXIT n", "CONT", "MANUAL CHANNEL", "OBSERVATION CELL", "CONDA name"):
+for token in ("LOC", "STANDBY", "CELL n", "MEMORY TRACE", "EXIT n", "CONT", "OPERATOR CHANNEL", "OBSERVATION CELL", "CONDA name", "TIME"):
     if token not in field_guide:
         errors.append(f"status field guide missing documented state {token}")
 
@@ -479,7 +511,7 @@ if [ "$static_only" -eq 0 ]; then
       tmux -L "$tmux_socket" set-option -p -t check: @luni_signal 'operation'
       tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_full '~/Projects/deep-space-observation/analysis/pipelines/spectrometry/current-run/notebooks'
       tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_medium '~/…/deep-space-observation/analysis/current-run/notebooks'
-      tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_short 'deep-space-observation/…/notebooks'
+      tmux -L "$tmux_socket" set-option -p -t check: @luni_loc_short '~/…/deep-space-observation/…/notebooks'
       tmux -L "$tmux_socket" set-option -p -t check: @luni_duration 'ΔT 48.3s'
       tmux -L "$tmux_socket" set-option -p -t check: @luni_exit '127'
       tmux -L "$tmux_socket" set-option -p -t check: @luni_status '127'
@@ -532,6 +564,12 @@ for raw in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
         errors.append(f"width {expected} row 0: Julian Date missing")
     if row == 0 and expected < 132 and "JD " in plain:
         errors.append(f"width {expected} row 0: Julian Date crossed responsive threshold")
+    if row == 0 and expected < 82 and "◇" not in plain:
+        errors.append(f"width {expected} row 0: narrow LUNI signal missing")
+    if row == 0 and "TIME " not in plain:
+        errors.append(f"width {expected} row 0: clock label changed semantic identity")
+    if row == 0 and not re.search(r"[0-9]{2}:[0-9]{2}:[0-9]{2}", plain):
+        errors.append(f"width {expected} row 0: current clock is missing seconds")
     if row == 1 and expected < 82 and "OBS CELL" not in plain:
         errors.append(f"width {expected} row 1: narrow pane identity missing")
     if row == 1 and expected < 82 and "INST " not in plain:
@@ -540,14 +578,96 @@ for raw in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
         errors.append(f"width {expected} row 2: EVIDENCE abbreviation lost semantic identity")
     if row == 2 and expected < 82 and "EXIT 127 · ● READY" not in plain:
         errors.append(f"width {expected} row 2: narrow interaction status is ambiguous")
-    if row == 3 and expected < 82 and "MAN CH" not in plain:
-        errors.append(f"width {expected} row 3: MANUAL CHANNEL abbreviation lost semantic identity")
+    if row == 3 and expected < 82 and "OP CH" not in plain:
+        errors.append(f"width {expected} row 3: OPERATOR CHANNEL abbreviation lost semantic identity")
+    if row == 3 and expected < 82 and "LOC ~/…/" not in plain:
+        errors.append(f"width {expected} row 3: short LOC lost its coordinate anchor")
     if "#{" in plain:
         errors.append(f"width {expected} row {row}: unexpanded tmux format")
 if errors:
     raise SystemExit("; ".join(errors))
 PY_RENDER
       fi
+
+      history_ready="luni-history-ready-$$"
+      tmux -L "$tmux_socket" send-keys -t check: "i=1; while [ \$i -le 50 ]; do printf 'OLDER-%s\\n' \$i; i=\$((i+1)); done; sleep 2; i=1; while [ \$i -le 50 ]; do printf 'NEWER-%s\\n' \$i; i=\$((i+1)); done; tmux wait-for -S $history_ready" C-m
+      tmux -L "$tmux_socket" wait-for "$history_ready"
+      tmux -L "$tmux_socket" copy-mode -t check:
+
+      # top_line_time is tmux's timestamp for the top visible scrollback row.
+      # Prove that moving from the newer batch into the older batch changes the
+      # source epoch and the derived six-decimal Julian Date.
+      tmux -L "$tmux_socket" resize-window -t check: -x 132 -y 30
+      tmux -L "$tmux_socket" send-keys -X -t check: history-bottom
+      tmux -L "$tmux_socket" send-keys -X -N 5 -t check: scroll-up
+      newer_epoch=$(tmux -L "$tmux_socket" display-message -p -t check: '#{top_line_time}')
+      newer_clock=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:@luni_history_clock}')
+      newer_archive=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[0]}')
+      tmux -L "$tmux_socket" send-keys -X -t check: history-bottom
+      tmux -L "$tmux_socket" send-keys -X -N 55 -t check: scroll-up
+      older_epoch=$(tmux -L "$tmux_socket" display-message -p -t check: '#{top_line_time}')
+      older_clock=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:@luni_history_clock}')
+      older_archive=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[0]}')
+      [ "$newer_epoch" -gt 0 ]
+      [ "$older_epoch" -gt 0 ]
+      [ "$older_epoch" -lt "$newer_epoch" ]
+      [ "$older_clock" != "$newer_clock" ]
+      printf '%s\n' "$newer_archive" | grep -Fq "$newer_clock"
+      printf '%s\n' "$older_archive" | grep -Fq "$older_clock"
+      [ "$older_archive" != "$newer_archive" ]
+
+      for width in 52 64 66 82 112 132 160; do
+        tmux -L "$tmux_socket" resize-window -t check: -x "$width" -y 30
+        tmux -L "$tmux_socket" send-keys -X -t check: history-bottom
+        tmux -L "$tmux_socket" send-keys -X -N 5 -t check: scroll-up
+        [ "$(tmux -L "$tmux_socket" display-message -p -t check: '#{top_line_time}')" -gt 0 ]
+        history_clock=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:@luni_history_clock}')
+        archive_rendered=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[0]}')
+        trace_rendered=$(tmux -L "$tmux_socket" display-message -p -t check: '#{E:status-format[2]}')
+        [ "$(tmux -L "$tmux_socket" display-message -p -t check: '#{w:#{E:status-format[0]}}')" = "$width" ]
+        [ "$(tmux -L "$tmux_socket" display-message -p -t check: '#{w:#{E:status-format[2]}}')" = "$width" ]
+        printf '%s\n' "$archive_rendered" | grep -Eq '[0-9]{2}:[0-9]{2}'
+        printf '%s\n' "$archive_rendered" | grep -Fq "$history_clock"
+        printf '%s\n' "$archive_rendered" | grep -Eq '[0-9]{2}:[0-9]{2}:[0-9]{2}'
+        if [ "$width" -ge 132 ]; then
+          printf '%s\n' "$archive_rendered" | grep -Fq 'JD '
+          printf '%s\n' "$archive_rendered" | grep -Fq 'TIME '
+          printf '%s\n' "$archive_rendered" | grep -Eq '[0-9]{2}-[0-9]{2}'
+        else
+          ! printf '%s\n' "$archive_rendered" | grep -Fq 'JD '
+          ! printf '%s\n' "$archive_rendered" | grep -Fq 'TIME '
+        fi
+        ! printf '%s\n' "$archive_rendered" | grep -Eq '[0-9]+/[0-9]+'
+        printf '%s\n' "$trace_rendered" | grep -Eq '[0-9]+/[0-9]+'
+        case "$width" in
+          52|64|66)
+            printf '%s\n' "$archive_rendered" | grep -Fq 'ARC '
+            printf '%s\n' "$trace_rendered" | grep -Fq 'TRACE '
+            ;;
+          82)
+            printf '%s\n' "$archive_rendered" | grep -Fq 'ARCH '
+            printf '%s\n' "$trace_rendered" | grep -Fq 'TRACE '
+            ;;
+          *)
+            printf '%s\n' "$archive_rendered" | grep -Fq 'ARCHIVE '
+            printf '%s\n' "$trace_rendered" | grep -Fq 'MEMORY TRACE '
+            ;;
+        esac
+      done
+
+      # Exercise the configured 100000-line history limit without generating
+      # a huge pane: replace the two native counters in a temporary render-only
+      # fragment and verify the tight 52/64/66-column archive tiers still close.
+      evidence_right=$(tmux -L "$tmux_socket" show-options -gv @luni_evidence_right)
+      evidence_right_worst=$(printf '%s\n' "$evidence_right" | sed 's/#{copy_position_limit}/100000/g; s/#{copy_position}/100000/g')
+      tmux -L "$tmux_socket" set-option -g @luni_evidence_right_worst "$evidence_right_worst"
+      for width in 52 64 66 82 112; do
+        tmux -L "$tmux_socket" resize-window -t check: -x "$width" -y 30
+        worst_width=$(tmux -L "$tmux_socket" display-message -p -t check: '#{w:#{E:@luni_evidence_left}#{R: ,#{e|-:#{window_width},#{e|+:#{w:#{E:@luni_evidence_left}},#{w:#{E:@luni_evidence_right_worst}}}}}#{E:@luni_evidence_right_worst}}')
+        [ "$worst_width" = "$width" ]
+      done
+      [ -z "$(tmux -L "$tmux_socket" show-options -gv copy-mode-position-format)" ]
+      tmux -L "$tmux_socket" send-keys -X -t check: cancel
 
       # Test the upgrade sweep independently from native future cleanup.
       tmux -L "$tmux_socket" set-option -g destroy-unattached off
