@@ -1,6 +1,6 @@
 # Astreo / LUNI Ghostty
 
-一套面向 macOS 的 Ghostty 工作终端配置，组合 Ghostty、Starship、Zsh 与隔离的 tmux 状态层。界面使用低眩光浅色、近黑蓝深色和稳定的语义色，将目录、运行环境、Git 证据与命令状态组织成可长期使用的工作舱，而不是高饱和的装饰性科幻面板。
+一套面向 macOS 的 Ghostty 工作终端配置，组合 Ghostty、Starship、Zsh 与隔离的 tmux 状态层。界面使用低眩光浅色、近黑蓝深色和稳定的语义色，将目录、运行环境、Git 证据与命令状态组织成可长期使用的工作舱。
 
 ```text
 ╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · TIME 07-15 · 11:46:08 ─╮
