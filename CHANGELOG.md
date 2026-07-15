@@ -20,6 +20,10 @@
 - 普通 TIME 在全部宽度统一显示秒。ARCHIVE 三档顶轨都以粉色 `ARCHIVE/ARCH/ARC HH:MM:SS` 显示当前历史视图顶行的 `top_line_time`；历史日期与时钟改从 tmux 的历史 ctime 字符串提取，避免 `%H/%M/%S` 被外层 strftime 错换成当前时间。132 列以上保留自适应深色 JD/TIME，由同一历史 epoch 同步换算六位 JD、日期与时间；原生 copy position/limit 移到第三行 `MEMORY TRACE/TRACE` 后，并关闭 pane 内重复提示。
 - short LOC 改为带 `~/…/` 或 `/…/` 锚点的 root→leaf 顺序，并为仓库与当前目录分别保留截断预算。
 - 浅色主题降低陶瓷背景亮度并去饱和黄绿、冰青、蓝紫与选区颜色，减少长时间使用的刺激感。
+- pane 遥测改为单次批量写入并缓存已提交状态；字段没有变化时不再启动 tmux client 或强制刷新，瞬时写入失败会失效缓存并自动重试。
+- Git 遥测由每次 prompt 的 4–5 个命令收敛为两个 porcelain v2 查询，同时覆盖 detached、unborn、linked worktree、ahead/behind、冲突与进行中操作。
+- 修复 `terminal-features` 在每次新 workcell/reload 时追加错误数组项的配置增长；重复 source 后固定为 tmux 默认三项加一个 Ghostty feature entry。
+- Ghostty 与 Shell 安装器只在最终内容变化时创建备份；重复安装相同版本不再无界累积时间戳备份，真实用户改动仍会先备份再迁移。
 
 ## 2.6.1
 

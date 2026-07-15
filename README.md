@@ -25,6 +25,8 @@
 - launcher 每次创建终端前都会显式重新加载配置，不再受 tmux `-f` 只在 server 首次启动时读取的限制。
 - Ghostty 命令面板进一步采用设施控制、观测表面、校准网格、封闭输入通道等角色化操作语言。
 - LUNI Shell 层现在只作用于 Ghostty 和隔离状态舱；macOS Terminal.app、IDE 与 SSH 恢复各自原生 prompt，不再继承早期完整皮肤。
+- prompt 遥测将所有 pane option 合并为一次 tmux 写入，状态不变时完全跳过 tmux client 与 refresh；Git 同步收敛为两个稳定的 porcelain v2 查询。实机回归从约 161–166 ms/prompt 降至约 14.3 ms/prompt。
+- 重复 reload 不再扩张 `terminal-features` server array；重复安装相同内容也不会产生新备份，避免长期配置和磁盘增长。
 
 ```text
 ╭─ [ LUNI ] ─◆─ ASTREO // DEEP-SPACE SYSTEMS ─ JD 2461236.365800 · TIME 07-15 · 11:46:08 ─╮
@@ -211,7 +213,7 @@ exec zsh
 ./diagnose-shell.sh
 ```
 
-安装器会备份被修改的文件。Ghostty 层安装在 `~/.config/ghostty/astreo-luni/` 命名空间中，不删除用户自己的 `profiles/`、`assets/` 或 `optional/` 目录。固定状态舱使用独立 tmux socket，不加载 `~/.tmux.conf`，也不会改动用户已有的 tmux server。
+安装器只在最终内容确实变化时备份被修改的文件；相同版本重复安装不会生成空转备份。Ghostty 层安装在 `~/.config/ghostty/astreo-luni/` 命名空间中，不删除用户自己的 `profiles/`、`assets/` 或 `optional/` 目录。固定状态舱使用独立 tmux socket，不加载 `~/.tmux.conf`，也不会改动用户已有的 tmux server。
 
 如果 Miniconda 在安装 LUNI 之后加入 `.zshrc`，它可能重新显示 `(base)`。安装脚本会执行：
 

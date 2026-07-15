@@ -96,4 +96,6 @@ Ghostty 的 `Cmd/Ctrl + Shift + E` 继续用于普通非 tmux 模式。
 
 项目、Git 和命令数据只在 shell 返回 prompt 时更新；tmux 每秒重绘本地时钟，并用内建浮点格式换算六位 JD，不启动语言工具、外部日期命令或进程树扫描。
 
+每次 prompt 最多执行两个 Git 查询，并把所有变化的 pane 字段合并为一个 tmux command queue；若 17 个字段都未变化，则不会启动 tmux client，也不会 refresh。正常变化只使用一次批量写入和一次 refresh；写入失败会使本地缓存失效并重试，避免状态舱与真实 pane 脱节。
+
 tmux 会在终端行进入 scrollback 时为其保存秒级 Unix 时间。ARCHIVE 使用 copy mode 的 `top_line_time` 读取当前历史视图顶行的时间；日期和时钟从 tmux 已经生成的历史 ctime 字符串中提取，JD 由同一历史 epoch 在 tmux 内建算术中换算，因此拖动历史时三者会同步回溯。这里刻意不在 ARCHIVE 中使用 `%H/%M/%S`，避免 status-format 的外层 strftime 把它重新解释成当前时钟。刚进入 copy mode、尚未滚入历史区且 `top_line_time=0` 时只显示 ARCHIVE 标签。

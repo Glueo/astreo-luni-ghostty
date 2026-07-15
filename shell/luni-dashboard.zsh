@@ -8,6 +8,9 @@ typeset -g _LUNI_DASHBOARD_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni"
 typeset -g _LUNI_RUNTIME_CACHE_KEY=''
 typeset -g _LUNI_RUNTIME_CACHE_TOOLS=''
 typeset -g _LUNI_PROJECT_IS_GIT=0
+typeset -gA _LUNI_DASHBOARD_STATE=()
+typeset -gA _LUNI_DASHBOARD_PENDING=()
+typeset -ga _LUNI_DASHBOARD_QUEUE=()
 
 # Start a private dashboard layer for top-level Ghostty shells. A distinct tmux
 # socket prevents this profile from reading or changing the user's normal tmux
@@ -58,18 +61,49 @@ _luni_dashboard_clean() {
 _luni_dashboard_set() {
   local key="$1" value="$2"
   _luni_dashboard_clean "$value"
-  command tmux set-option -p -q -t "$TMUX_PANE" "$key" "$REPLY" 2>/dev/null
+  if (( ${+_LUNI_DASHBOARD_STATE[$key]} )) \
+      && [[ ${_LUNI_DASHBOARD_STATE[$key]} == "$REPLY" ]]; then
+    return 0
+  fi
+  _LUNI_DASHBOARD_PENDING[$key]="$REPLY"
+  (( ${#_LUNI_DASHBOARD_QUEUE} )) && _LUNI_DASHBOARD_QUEUE+=(';')
+  _LUNI_DASHBOARD_QUEUE+=(
+    set-option -p -q -t "$TMUX_PANE" "$key" "$REPLY"
+  )
+}
+
+_luni_dashboard_flush() {
+  local key='' attempt=1
+
+  (( ${#_LUNI_DASHBOARD_QUEUE} )) || return 0
+  while (( attempt <= 2 )); do
+    if command tmux "${_LUNI_DASHBOARD_QUEUE[@]}" 2>/dev/null; then
+      for key in ${(k)_LUNI_DASHBOARD_PENDING}; do
+        _LUNI_DASHBOARD_STATE[$key]="${_LUNI_DASHBOARD_PENDING[$key]}"
+      done
+      _LUNI_DASHBOARD_PENDING=()
+      _LUNI_DASHBOARD_QUEUE=()
+      command tmux refresh-client -S 2>/dev/null || true
+      return 0
+    fi
+    (( attempt++ ))
+  done
+  _LUNI_DASHBOARD_STATE=()
+  _LUNI_DASHBOARD_PENDING=()
+  _LUNI_DASHBOARD_QUEUE=()
+  return 1
 }
 
 _luni_dashboard_git() {
-  local root='' git_dir='' branch='' operation='' state=''
-  local status_output='' header='' line='' xy='' x='' y=''
+  local root='' git_dir='' branch='' branch_head='' branch_oid=''
+  local operation='' state='' git_meta='' status_output='' line='' xy='' x='' y=''
   local staged=0 modified=0 untracked=0 deleted=0 renamed=0 conflicted=0
   local ahead=0 behind=0
   local -a lines state_parts match mbegin mend
 
-  root=$(command git -C "$PWD" rev-parse --show-toplevel 2>/dev/null) || root=''
-  if [[ -z $root ]]; then
+  git_meta=$(command git -C "$PWD" rev-parse --show-toplevel --absolute-git-dir 2>/dev/null) || git_meta=''
+  lines=("${(@f)git_meta}")
+  if (( ${#lines} < 2 )); then
     _LUNI_PROJECT_IS_GIT=0
     _luni_dashboard_set @luni_vcs_branch 'STANDBY'
     _luni_dashboard_set @luni_vcs_operation ''
@@ -79,17 +113,10 @@ _luni_dashboard_git() {
     return 0
   fi
 
+  root="${lines[1]}"
+  git_dir="${lines[2]}"
   _LUNI_PROJECT_IS_GIT=1
   REPLY="$root"
-  branch=$(command git -C "$PWD" symbolic-ref --quiet --short HEAD 2>/dev/null) || branch=''
-  if [[ -n $branch ]]; then
-    branch="BRANCH $branch"
-  else
-    branch=$(command git -C "$PWD" rev-parse --short=8 HEAD 2>/dev/null) || branch='UNKNOWN'
-    branch="DETACHED $branch"
-  fi
-
-  git_dir=$(command git -C "$PWD" rev-parse --absolute-git-dir 2>/dev/null) || git_dir=''
   if [[ -n $git_dir ]]; then
     if [[ -d "$git_dir/rebase-merge" || -d "$git_dir/rebase-apply" ]]; then
       operation='REBASING'
@@ -104,30 +131,46 @@ _luni_dashboard_git() {
     fi
   fi
 
-  status_output=$(command git -C "$PWD" status --porcelain=v1 --branch --untracked-files=normal 2>/dev/null) || status_output=''
+  status_output=$(command git -C "$PWD" status --porcelain=v2 --branch --untracked-files=normal 2>/dev/null) || status_output=''
   lines=("${(@f)status_output}")
-  (( ${#lines} )) && header="${lines[1]}"
-
-  if [[ $header =~ 'ahead ([0-9]+)' ]]; then ahead=${match[1]}; fi
-  if [[ $header =~ 'behind ([0-9]+)' ]]; then behind=${match[1]}; fi
-
-  for line in "${lines[@]:1}"; do
-    [[ ${#line} -ge 2 ]] || continue
-    xy="${line[1,2]}"
-    if [[ $xy == '??' ]]; then
+  for line in "${lines[@]}"; do
+    if [[ $line == '# branch.oid '* ]]; then
+      branch_oid="${line#\# branch.oid }"
+      continue
+    fi
+    if [[ $line == '# branch.head '* ]]; then
+      branch_head="${line#\# branch.head }"
+      continue
+    fi
+    if [[ $line == '# branch.ab '* ]]; then
+      if [[ $line =~ '^# branch\.ab \+([0-9]+) -([0-9]+)$' ]]; then
+        ahead=${match[1]}
+        behind=${match[2]}
+      fi
+      continue
+    fi
+    [[ ${#line} -ge 4 ]] || continue
+    if [[ ${line[1]} == '?' ]]; then
       (( untracked++ ))
       continue
     fi
-    case "$xy" in
-      DD|AU|UD|UA|DU|AA|UU) (( conflicted++ )) ;;
-    esac
-    x="${line[1]}"
-    y="${line[2]}"
-    [[ $x != ' ' && $x != '?' ]] && (( staged++ ))
-    [[ $y != ' ' ]] && (( modified++ ))
+    [[ ${line[1]} == [12u] ]] || continue
+    xy="${line[3,4]}"
+    x="${xy[1]}"
+    y="${xy[2]}"
+    [[ ${line[1]} == 'u' ]] && (( conflicted++ ))
+    [[ $x != '.' ]] && (( staged++ ))
+    [[ $y != '.' ]] && (( modified++ ))
     [[ $x == 'D' || $y == 'D' ]] && (( deleted++ ))
     [[ $x == 'R' || $y == 'R' ]] && (( renamed++ ))
   done
+
+  if [[ -n $branch_head && $branch_head != '(detached)' ]]; then
+    branch="BRANCH $branch_head"
+  else
+    [[ $branch_oid == '(initial)' || -z $branch_oid ]] && branch_oid='UNKNOWN'
+    branch="DETACHED ${branch_oid[1,8]}"
+  fi
 
   (( staged ))     && state_parts+=("+$staged")
   (( modified ))   && state_parts+=("~$modified")
@@ -332,6 +375,9 @@ _luni_dashboard_runtime() {
 _luni_dashboard_update() {
   local workcell='' project_root='' code=0 duration=0 duration_text=''
 
+  _LUNI_DASHBOARD_PENDING=()
+  _LUNI_DASHBOARD_QUEUE=()
+
   if [[ $PWD == $HOME ]]; then
     workcell='~'
   elif [[ $PWD == "$HOME/"* ]]; then
@@ -363,7 +409,7 @@ _luni_dashboard_update() {
     fi
   fi
   _luni_dashboard_set @luni_duration "$duration_text"
-  command tmux refresh-client -S 2>/dev/null || true
+  _luni_dashboard_flush || true
 }
 
 # tmux owns the history while fixed mode is active, so export the complete pane

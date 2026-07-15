@@ -1,8 +1,8 @@
 # Astreo / LUNI Ghostty 2.7.0 自检报告
 
-**执行日期：** 2026-07-14  
+**执行日期：** 2026-07-15
 **执行环境：** macOS、Python 3.9.6、Zsh 5.9、Starship 1.26.0、tmux 3.7b、Ghostty 1.3.1  
-**结果：** 7 passed、0 warnings、0 failed。
+**结果：** 9 passed、0 warnings、0 failed。
 
 ## 2.7.0 重点验证
 
@@ -25,19 +25,25 @@
 - 验证新 detached session 会由 tmux 原生策略自动销毁，无需手写 kill hook。
 - launcher 包含显式 `start-server → source-file → new-session` 命令队列，已有 server 也会读取最新配置。
 - Shell 安装器会复制可执行 cleanup helper，并从 LUNI 外部刷新运行中的隔离 server。
+- 连续重载 tmux 配置十次，`terminal-features` 始终只有默认三项与一个完整 Ghostty feature entry，不再发生 server array 增长。
+- dashboard 行为回归验证 17 个字段单次批量提交、无变化时零 tmux client、变化时一次 batch + 一次 refresh、失败后的完整重同步，以及分号/换行/格式字符/Unicode 值安全。
+- Git 原生仓库回归覆盖 mixed state、detached、unborn、linked worktree、ahead/behind、merge conflict、rebase/cherry-pick/revert/bisect，并保持仓库内每次 prompt 恰好两个 Git 命令。
+- 隔离 HOME 中验证 Shell/Ghostty 安装器：相同内容连续安装不增加备份，真实用户改动仍生成备份且被保留。
 
 ## 自动结果
 
 ```text
 PASS  POSIX shell syntax for package scripts
 PASS  Prompt structure, include graph, themes, assets, separation, and Zsh style keys
+PASS  Shell and Ghostty installers avoid no-op backup growth
 PASS  Zsh native syntax parse for syntax and fixed-dashboard layers
+PASS  Dashboard state, Git, runtime, LOC, batching, and hook regression
 PASS  Zsh syntax-highlighting profile loads interactively
 PASS  Starship native render for all three prompt profiles
 PASS  tmux native render for responsive four-row chamber and session lifecycle
 PASS  Ghostty native validation for universal, macOS, and Linux configs
 
-Summary: 7 passed, 0 warnings, 0 failed.
+Summary: 9 passed, 0 warnings, 0 failed.
 ```
 
 ## 额外隔离验证

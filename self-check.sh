@@ -26,7 +26,7 @@ printf 'Package: %s\n\n' "$root"
 
 # POSIX shell syntax for every installer/diagnostic script.
 shell_failed=0
-for script in "$root"/*.sh "$root"/shell/*.sh; do
+for script in "$root"/*.sh "$root"/shell/*.sh "$root"/tests/*.sh; do
   [ -f "$script" ] || continue
   if sh -n "$script" 2>/dev/null; then :; else
     fail "POSIX shell syntax: $(basename "$script")"
@@ -361,6 +361,14 @@ for token in (
         errors.append(f"tmux dashboard missing fixed-status token {token}")
 if "colour10" not in dashboard_tmux or "colour14" not in dashboard_tmux:
     errors.append("tmux dashboard is not using theme-adaptive ANSI semantic colours")
+for token in (
+    "set -su terminal-features",
+    'terminal-features[3] "xterm-ghostty:RGB:clipboard:focus:hyperlinks:title:extkeys"',
+):
+    if token not in dashboard_tmux:
+        errors.append(f"tmux dashboard missing idempotent terminal feature token {token}")
+if "set -as terminal-features" in dashboard_tmux:
+    errors.append("tmux dashboard still appends terminal features on every source")
 if "copy_position" in top_right_line:
     errors.append("ARCHIVE top rail still duplicates the history position")
 if "%H:%M" not in top_right_line or "2440587.5" not in top_right_line:
@@ -392,6 +400,17 @@ for token in ("ASTREO // DEEP-SPACE SYSTEMS", "[ LUNI ]", "LOC ", "LOCAL INSTRUM
         errors.append(f"tmux dashboard missing responsive-layout token {token}")
 if "_LUNI_RUNTIME_CACHE_KEY" not in dashboard_zsh or "_LUNI_RUNTIME_CACHE_TOOLS" not in dashboard_zsh:
     errors.append("fixed-dashboard runtime version detection is not cached")
+for token in (
+    "_LUNI_DASHBOARD_STATE", "_LUNI_DASHBOARD_PENDING", "_LUNI_DASHBOARD_QUEUE",
+    "_luni_dashboard_flush", 'command tmux "${_LUNI_DASHBOARD_QUEUE[@]}"',
+    "status --porcelain=v2 --branch", "rev-parse --show-toplevel --absolute-git-dir",
+):
+    if token not in dashboard_zsh:
+        errors.append(f"fixed-dashboard optimization missing token {token}")
+if "command tmux set-option" in dashboard_zsh:
+    errors.append("fixed-dashboard still launches one tmux client per pane option")
+if dashboard_zsh.count("command git -C") != 2:
+    errors.append("fixed-dashboard Git telemetry is not consolidated to two commands")
 if 'physical_pwd="${PWD:A}"' not in dashboard_zsh:
     errors.append("fixed-dashboard LOC does not normalize logical and physical paths")
 for token in ("_LUNI_PROJECT_IS_GIT", "@luni_loc_full", "@luni_loc_medium", "@luni_loc_short", "@luni_signal", "@luni_context_full", "@luni_context_short"):
@@ -413,7 +432,7 @@ if 'config-file = astreo-luni/$entry' not in install_text:
 if 'rm -rf "$dst_dir/profiles"' in install_text:
     errors.append("Ghostty installer still deletes generic user profile directories")
 marker_pos = shell_install_text.find("unbalanced or duplicated Astreo / LUNI markers")
-copy_pos = shell_install_text.find('cp "$prompt_src"')
+copy_pos = shell_install_text.find('install_file_if_changed "$prompt_src"')
 if marker_pos < 0 or copy_pos < 0 or marker_pos > copy_pos:
     errors.append("shell marker validation does not occur before configuration copies")
 for token in (
@@ -426,6 +445,12 @@ for token in (
 ):
     if token not in shell_install_text:
         errors.append(f"shell installer missing fixed-dashboard integration token {token}")
+for token in ("install_file_if_changed", "replace_file_if_changed", "cmp -s"):
+    if token not in shell_install_text:
+        errors.append(f"shell installer missing idempotent-write token {token}")
+for token in ("config_changed", "package_changed", "diff -qr", "cmp -s"):
+    if token not in install_text:
+        errors.append(f"Ghostty installer missing idempotent-write token {token}")
 
 for note in notes:
     print("NOTE  " + note)
@@ -444,11 +469,28 @@ else
 fi
 
 if [ "$static_only" -eq 0 ]; then
+  if "$root/tests/install-idempotence.sh" "$root" >/dev/null 2>&1; then
+    pass 'Shell and Ghostty installers avoid no-op backup growth'
+  else
+    fail 'Installer idempotence and backup growth regression'
+    "$root/tests/install-idempotence.sh" "$root" >&2 || true
+  fi
+
   if command -v zsh >/dev/null 2>&1; then
     if zsh -n "$root/shell/luni-zsh.zsh" >/dev/null 2>&1 && zsh -n "$root/shell/luni-dashboard.zsh" >/dev/null 2>&1; then
       pass 'Zsh native syntax parse for syntax and fixed-dashboard layers'
     else
       fail 'Zsh native syntax parse'
+    fi
+
+    if zsh -dfi -c 'source "$1" "$2"' zsh \
+      "$root/tests/luni-dashboard-regression.zsh" "$root" >/dev/null 2>&1
+    then
+      pass 'Dashboard state, Git, runtime, LOC, batching, and hook regression'
+    else
+      fail 'Dashboard behavioral regression'
+      zsh -dfi -c 'source "$1" "$2"' zsh \
+        "$root/tests/luni-dashboard-regression.zsh" "$root" >&2 || true
     fi
 
     syntax_file=''
@@ -498,6 +540,14 @@ if [ "$static_only" -eq 0 ]; then
       # policy is loaded; new sessions still inherit destroy-unattached=on.
       tmux -L "$tmux_socket" set-option -t check destroy-unattached off
       tmux -L "$tmux_socket" source-file "$root/tmux/luni-dashboard.conf"
+      # Repeated launcher/source-file cycles must not grow server arrays.
+      feature_reload=0
+      while [ "$feature_reload" -lt 10 ]; do
+        tmux -L "$tmux_socket" source-file "$root/tmux/luni-dashboard.conf"
+        feature_reload=$((feature_reload + 1))
+      done
+      [ "$(tmux -L "$tmux_socket" show-options -sv terminal-features | wc -l | tr -d ' ')" = "4" ]
+      [ "$(tmux -L "$tmux_socket" show-options -sv 'terminal-features[3]')" = "xterm-ghostty:RGB:clipboard:focus:hyperlinks:title:extkeys" ]
       [ "$(tmux -L "$tmux_socket" show-options -gv status)" = "4" ]
       [ "$(tmux -L "$tmux_socket" show-options -gv status-position)" = "top" ]
       [ "$(tmux -L "$tmux_socket" show-options -gv destroy-unattached)" = "on" ]

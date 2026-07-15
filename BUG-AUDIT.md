@@ -1,4 +1,4 @@
-# 2.4–2.6.1 Bug Audit
+# 2.4–2.7.0 Bug Audit
 
 ## 已修复
 
@@ -46,6 +46,9 @@
 42. **LOC 底轨只是一段等待裁切的硬编码横线**：2.7.0 增加独立第四行，底轨由精确重复格式生成，LOC 与 `MANUAL CHANNEL` 之间始终存在真实连续边框。
 43. **工具专属状态增加复杂度却不能可靠识别包装进程**：Codex/Claude 可能在 tmux 中显示为 `node` 或 shim；2.7.0 移除全部工具专属分支，让终端人格只依赖 ASTREO/LUNI 自身结构。
 44. **唯一 session 名仍会积累 detached 孤儿**：`-f` 只在 tmux server 首次启动时读取，旧 hook 可能长期驻留；2.7.0 每次 launcher 显式 source 配置，使用 `destroy-unattached on`，并安全清扫 detached 的 `workcell-*`。
+45. **每次 prompt 启动十多个 tmux client**：17 个 pane option 原先逐项写入且无状态去重；2.7.0 改为单次 command queue，未变化时零 client/零 refresh，批量失败时失效缓存并重试。
+46. **重复 source 造成 server 配置增长**：旧 `terminal-features` 使用错误的逗号追加语法，把 Ghostty feature 拆成多个 pattern 并持续累积；现在重复加载后恒定为四项。
+47. **重复安装造成备份无界增长**：Shell 与 Ghostty 安装器原先即使最终内容相同也生成备份；现在先 staging/比较，仅真实变化时备份，已有备份不会被静默删除。
 
 ## 构建环境已执行的验证
 
@@ -65,6 +68,9 @@
 - tmux 可用时，在临时 socket 中原生 source 配置并读取 `status=4`、`status-position=top` 与 `destroy-unattached=on`；
 - 对 52、64、72、82、90、112、120、160 列注入超长环境、Git 和 LOC，逐行验证显示 cell 数、四角和侧壁；
 - 原生验证旧 orphan sweep 只删除 detached `workcell-*`，并确认未来 detached session 由 tmux 自动销毁。
+- 原生验证两个 attached workcell 可独立关闭，最后一个 client 离开后 session、server 与 pane 子进程全部退出；attached workcell 与 detached 非 workcell 均不会被 sweep 误删。
+- 行为回归覆盖批量写入、零变化 refresh、失败重试、特殊字符、porcelain v2 的 detached/unborn/worktree/ahead/behind/conflict/operation，以及 100 次更新后的有界状态。
+- 隔离 HOME 中连续运行安装器，确认 no-op 安装不增加备份、真实改动仍保留一份备份。
 
 ## 原生运行边界
 

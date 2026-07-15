@@ -39,28 +39,6 @@ fi
 
 mkdir -p "$dst_dir" "$dst_dir/themes" "$dst_dir/astreo-backups"
 
-stamp=$(date +%Y%m%d-%H%M%S)
-backup_dir="$dst_dir/astreo-backups/$stamp"
-n=1
-while [ -e "$backup_dir" ]; do
-  backup_dir="$dst_dir/astreo-backups/$stamp-$n"
-  n=$((n + 1))
-done
-need_backup=0
-for item in "$active_config" "$dst_dir/astreo-luni" \
-  "$dst_dir/themes/Astreo LUNI Dark" "$dst_dir/themes/Astreo LUNI Light"
-do
-  [ -e "$item" ] && need_backup=1
-done
-if [ "$need_backup" -eq 1 ]; then
-  mkdir -p "$backup_dir"
-  [ -e "$active_config" ] && cp -R "$active_config" "$backup_dir/"
-  [ -e "$dst_dir/astreo-luni" ] && cp -R "$dst_dir/astreo-luni" "$backup_dir/"
-  [ -e "$dst_dir/themes/Astreo LUNI Dark" ] && cp "$dst_dir/themes/Astreo LUNI Dark" "$backup_dir/"
-  [ -e "$dst_dir/themes/Astreo LUNI Light" ] && cp "$dst_dir/themes/Astreo LUNI Light" "$backup_dir/"
-  printf 'Backup: %s\n' "$backup_dir"
-fi
-
 # Build the active config without destroying unrelated user settings. Besides
 # the current managed block, remove exact direct includes used by pre-2.4
 # Astreo packages so migrations do not leave broken `profiles/...` references.
@@ -102,11 +80,54 @@ cp "$src_dir/astreo-luni/entry.universal.ghostty" "$pkg_tmp/"
 cp "$src_dir/astreo-luni/entry.macos.ghostty" "$pkg_tmp/"
 cp "$src_dir/astreo-luni/entry.linux.ghostty" "$pkg_tmp/"
 
-rm -rf "$dst_dir/astreo-luni"
-mv "$pkg_tmp" "$dst_dir/astreo-luni"
-cp "$src_dir/themes/Astreo LUNI Dark" "$dst_dir/themes/Astreo LUNI Dark"
-cp "$src_dir/themes/Astreo LUNI Light" "$dst_dir/themes/Astreo LUNI Light"
-mv "$trimmed" "$active_config"
+config_changed=1
+package_changed=1
+dark_changed=1
+light_changed=1
+[ -f "$active_config" ] && cmp -s "$trimmed" "$active_config" && config_changed=0
+[ -d "$dst_dir/astreo-luni" ] && diff -qr "$pkg_tmp" "$dst_dir/astreo-luni" >/dev/null 2>&1 && package_changed=0
+[ -f "$dst_dir/themes/Astreo LUNI Dark" ] && cmp -s "$src_dir/themes/Astreo LUNI Dark" "$dst_dir/themes/Astreo LUNI Dark" && dark_changed=0
+[ -f "$dst_dir/themes/Astreo LUNI Light" ] && cmp -s "$src_dir/themes/Astreo LUNI Light" "$dst_dir/themes/Astreo LUNI Light" && light_changed=0
+
+if [ "$config_changed" -eq 1 ] || [ "$package_changed" -eq 1 ] \
+  || [ "$dark_changed" -eq 1 ] || [ "$light_changed" -eq 1 ]
+then
+  stamp=$(date +%Y%m%d-%H%M%S)
+  backup_dir="$dst_dir/astreo-backups/$stamp"
+  n=1
+  while [ -e "$backup_dir" ]; do
+    backup_dir="$dst_dir/astreo-backups/$stamp-$n"
+    n=$((n + 1))
+  done
+  need_backup=0
+  for item in "$active_config" "$dst_dir/astreo-luni" \
+    "$dst_dir/themes/Astreo LUNI Dark" "$dst_dir/themes/Astreo LUNI Light"
+  do
+    [ -e "$item" ] && need_backup=1
+  done
+  if [ "$need_backup" -eq 1 ]; then
+    mkdir -p "$backup_dir"
+    [ -e "$active_config" ] && cp -R "$active_config" "$backup_dir/"
+    [ -e "$dst_dir/astreo-luni" ] && cp -R "$dst_dir/astreo-luni" "$backup_dir/"
+    [ -e "$dst_dir/themes/Astreo LUNI Dark" ] && cp "$dst_dir/themes/Astreo LUNI Dark" "$backup_dir/"
+    [ -e "$dst_dir/themes/Astreo LUNI Light" ] && cp "$dst_dir/themes/Astreo LUNI Light" "$backup_dir/"
+    printf 'Backup: %s\n' "$backup_dir"
+  fi
+fi
+
+if [ "$package_changed" -eq 1 ]; then
+  rm -rf "$dst_dir/astreo-luni"
+  mv "$pkg_tmp" "$dst_dir/astreo-luni"
+else
+  rm -rf "$pkg_tmp"
+fi
+[ "$dark_changed" -eq 0 ] || cp "$src_dir/themes/Astreo LUNI Dark" "$dst_dir/themes/Astreo LUNI Dark"
+[ "$light_changed" -eq 0 ] || cp "$src_dir/themes/Astreo LUNI Light" "$dst_dir/themes/Astreo LUNI Light"
+if [ "$config_changed" -eq 1 ]; then
+  mv "$trimmed" "$active_config"
+else
+  rm -f "$trimmed"
+fi
 rm -f "$config_tmp"
 trap - EXIT HUP INT TERM
 

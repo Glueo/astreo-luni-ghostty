@@ -125,6 +125,27 @@ backup_file() {
   fi
 }
 
+install_file_if_changed() {
+  source_file=$1
+  target_file=$2
+  if [ -f "$target_file" ] && cmp -s "$source_file" "$target_file"; then
+    return 0
+  fi
+  backup_file "$target_file"
+  cp "$source_file" "$target_file"
+}
+
+replace_file_if_changed() {
+  staged_file=$1
+  target_file=$2
+  if [ -f "$target_file" ] && cmp -s "$staged_file" "$target_file"; then
+    rm -f "$staged_file"
+    return 0
+  fi
+  backup_file "$target_file"
+  mv "$staged_file" "$target_file"
+}
+
 case "$prompt_profile" in
   instrument) prompt_src="$src_dir/prompt/starship.toml" ;;
   compact) prompt_src="$src_dir/prompt/starship.compact.toml" ;;
@@ -136,18 +157,20 @@ esac
 # directory belonged to a deleted extraction folder, Homebrew's .zprofile line
 # fails before .zshrc and the dashboard are reached. Put a minimal guard before
 # the user's existing .zprofile content, while keeping it bounded and backed up.
-[ -f "$zprofile" ] || : > "$zprofile"
-backup_file "$zprofile"
 profile_body=$(mktemp "${TMPDIR:-/tmp}/luni-zprofile-body.XXXXXX")
 profile_new=$(mktemp "${TMPDIR:-/tmp}/luni-zprofile-new.XXXXXX")
 trap 'rm -f "$profile_body" "$profile_new"' EXIT HUP INT TERM
-awk '
-  BEGIN { managed=0 }
-  /^# >>> Astreo \/ LUNI cwd guard >>>$/ { managed=1; next }
-  /^# <<< Astreo \/ LUNI cwd guard <<<$/{ managed=0; next }
-  managed { next }
-  { print }
-' "$zprofile" > "$profile_body"
+if [ -r "$zprofile" ]; then
+  awk '
+    BEGIN { managed=0 }
+    /^# >>> Astreo \/ LUNI cwd guard >>>$/ { managed=1; next }
+    /^# <<< Astreo \/ LUNI cwd guard <<<$/{ managed=0; next }
+    managed { next }
+    { print }
+  ' "$zprofile" > "$profile_body"
+else
+  : > "$profile_body"
+fi
 cat > "$profile_new" <<'EOF_CWD_GUARD'
 # >>> Astreo / LUNI cwd guard >>>
 # Recover before Homebrew/Conda initialization if Ghostty inherited a deleted
@@ -158,13 +181,12 @@ fi
 # <<< Astreo / LUNI cwd guard <<<
 EOF_CWD_GUARD
 cat "$profile_body" >> "$profile_new"
-mv "$profile_new" "$zprofile"
+replace_file_if_changed "$profile_new" "$zprofile"
 rm -f "$profile_body"
 trap - EXIT HUP INT TERM
 printf 'Installed early working-directory guard: %s\n' "$zprofile"
 
-backup_file "$starship_dst"
-cp "$prompt_src" "$starship_dst"
+install_file_if_changed "$prompt_src" "$starship_dst"
 cp "$src_dir/prompt/starship.toml" "$astreo_home/starship.classic.toml"
 cp "$src_dir/shell/luni-zsh.zsh" "$astreo_home/luni-zsh.zsh"
 cp "$src_dir/shell/luni-dashboard.zsh" "$astreo_home/luni-dashboard.zsh"
@@ -197,23 +219,24 @@ case "${TMUX:-}" in
     ;;
 esac
 
-[ -f "$zshrc" ] || : > "$zshrc"
-backup_file "$zshrc"
-
 tmp=$(mktemp "${TMPDIR:-/tmp}/luni-zshrc.XXXXXX")
 trimmed=$(mktemp "${TMPDIR:-/tmp}/luni-zshrc-trim.XXXXXX")
 trap 'rm -f "$tmp" "$trimmed"' EXIT HUP INT TERM
 
 # Remove the previous managed block and the exact standalone Starship line used
 # by releases before the managed block existed. The original file is backed up.
-awk '
-  BEGIN { managed=0 }
-  /^# >>> Astreo \/ LUNI shell >>>$/ { managed=1; next }
-  /^# <<< Astreo \/ LUNI shell <<<$/{ managed=0; next }
-  managed { next }
-  /^[[:space:]]*eval[[:space:]]+"\$\(starship init zsh\)"[[:space:]]*$/ { next }
-  { print }
-' "$zshrc" > "$tmp"
+if [ -r "$zshrc" ]; then
+  awk '
+    BEGIN { managed=0 }
+    /^# >>> Astreo \/ LUNI shell >>>$/ { managed=1; next }
+    /^# <<< Astreo \/ LUNI shell <<<$/{ managed=0; next }
+    managed { next }
+    /^[[:space:]]*eval[[:space:]]+"\$\(starship init zsh\)"[[:space:]]*$/ { next }
+    { print }
+  ' "$zshrc" > "$tmp"
+else
+  : > "$tmp"
+fi
 
 # Keep this block last: zsh-syntax-highlighting installs ZLE hooks and should be
 # initialized after Conda, completion frameworks, and other ZLE plugins. LUNI
@@ -274,7 +297,7 @@ fi
 EOF_BLOCK
 fi
 
-mv "$trimmed" "$zshrc"
+replace_file_if_changed "$trimmed" "$zshrc"
 rm -f "$tmp"
 trap - EXIT HUP INT TERM
 
