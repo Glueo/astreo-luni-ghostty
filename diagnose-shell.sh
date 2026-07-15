@@ -61,6 +61,19 @@ else
   warn 'fixed-dashboard bridge missing (only required for --fixed-dashboard)'
 fi
 
+if [ -x "$config_home/astreo-luni/luni-dashboard-refresh.zsh" ]; then
+  ok 'Git focus-refresh helper installed'
+  if command -v zsh >/dev/null 2>&1; then
+    zsh -n "$config_home/astreo-luni/luni-dashboard-refresh.zsh" >/dev/null 2>&1 \
+      && ok 'Git focus-refresh helper parses in Zsh' \
+      || fail 'Git focus-refresh helper has a Zsh parse error'
+  fi
+elif [ -e "$config_home/astreo-luni/luni-dashboard-refresh.zsh" ]; then
+  fail 'Git focus-refresh helper is not executable'
+else
+  warn 'Git focus-refresh helper missing (required for external repository changes)'
+fi
+
 if [ -x "$config_home/astreo-luni/luni-session-cleanup.sh" ]; then
   ok 'detached-workcell cleanup helper installed'
 elif [ -e "$config_home/astreo-luni/luni-session-cleanup.sh" ]; then
@@ -113,8 +126,9 @@ if [ "$fixed_dashboard" -eq 1 ]; then
     if [ -r "$dashboard_conf" ]; then
       ok "dashboard config: $dashboard_conf"
       if grep -Fq 'set -g destroy-unattached on' "$dashboard_conf" \
-        && grep -Fq 'set-hook -gu client-detached' "$dashboard_conf"; then
-        ok 'dashboard uses native last-client session cleanup and clears the legacy hook'
+        && grep -Fq 'set-hook -gu client-detached' "$dashboard_conf" \
+        && grep -Fq 'set-hook -g pane-focus-in' "$dashboard_conf"; then
+        ok 'dashboard uses native session cleanup and focus-driven Git refresh'
       elif grep -Fq 'kill-session' "$dashboard_conf"; then
         fail 'dashboard still contains manual detach-time session killing'
       else

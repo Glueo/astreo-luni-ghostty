@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.1
+
+- Git 状态除 prompt 更新外，也会在 pane 重新获得终端焦点时重算，覆盖其他 pane、编辑器和外部进程造成的仓库变化。
+- 焦点刷新由短生命周期助手完成，不引入常驻 watcher 或按秒 Git 轮询；安装器会同步更新已运行 tmux server 的助手路径。
+- 回归测试覆盖焦点助手的 dirty/clean 状态转换，原生 tmux 验证检查 hook 安装与重复 source 的稳定性。
+- README 改为面向能力、安装、状态字段和日常操作的项目说明，历史版本细节集中保留在本文件。
+
 ## 2.7.0
 
 - 将固定状态层改为四行完整观测舱：身份顶轨、INSTRUMENT、EVIDENCE 和 LOC/OPERATOR CHANNEL 底轨。

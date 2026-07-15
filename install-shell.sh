@@ -190,7 +190,9 @@ install_file_if_changed "$prompt_src" "$starship_dst"
 cp "$src_dir/prompt/starship.toml" "$astreo_home/starship.classic.toml"
 cp "$src_dir/shell/luni-zsh.zsh" "$astreo_home/luni-zsh.zsh"
 cp "$src_dir/shell/luni-dashboard.zsh" "$astreo_home/luni-dashboard.zsh"
+cp "$src_dir/shell/luni-dashboard-refresh.zsh" "$astreo_home/luni-dashboard-refresh.zsh"
 cp "$src_dir/shell/luni-session-cleanup.sh" "$astreo_home/luni-session-cleanup.sh"
+chmod +x "$astreo_home/luni-dashboard-refresh.zsh"
 chmod +x "$astreo_home/luni-session-cleanup.sh"
 cp "$src_dir/tmux/luni-dashboard.conf" "$astreo_home/luni-dashboard.conf"
 printf 'Installed Starship profile (%s): %s\n' "$prompt_profile" "$starship_dst"
@@ -202,6 +204,8 @@ printf 'Installed fixed-dashboard layer: %s\n' "$astreo_home/luni-dashboard.conf
 # The cleanup helper removes only detached legacy workcell-* sessions; attached
 # terminals remain untouched.
 if command -v tmux >/dev/null 2>&1 && tmux -L astreo-luni has-session >/dev/null 2>&1; then
+  tmux -L astreo-luni set-environment -g LUNI_DASHBOARD_REFRESH \
+    "$astreo_home/luni-dashboard-refresh.zsh"
   if tmux -L astreo-luni source-file "$astreo_home/luni-dashboard.conf" 2>/dev/null; then
     "$astreo_home/luni-session-cleanup.sh" astreo-luni
     printf 'Refreshed the running LUNI server and pruned detached legacy workcells.\n'

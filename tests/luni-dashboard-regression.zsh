@@ -129,6 +129,19 @@ _luni_dashboard_update
 assert_eq '+1 ~2 ?1 -1 »1' "$(pane_option @luni_vcs_state)" 'mixed Git state'
 assert_eq 'changed' "$(pane_option @luni_signal)" 'mixed Git signal'
 
+# A repository change made outside the pane does not run precmd. The focus
+# helper must independently refresh the four Git-backed options.
+command git reset -q --hard HEAD
+command git clean -qfd
+print external >"$repo/external.txt"
+command zsh "$root/shell/luni-dashboard-refresh.zsh" "$pane" "$repo"
+assert_eq '?1' "$(pane_option @luni_vcs_state)" 'focus refresh external Git state'
+assert_eq 'changed' "$(pane_option @luni_signal)" 'focus refresh external signal'
+command rm "$repo/external.txt"
+command zsh "$root/shell/luni-dashboard-refresh.zsh" "$pane" "$repo"
+assert_eq '' "$(pane_option @luni_vcs_state)" 'focus refresh clean Git state'
+assert_eq 'clean' "$(pane_option @luni_signal)" 'focus refresh clean signal'
+
 command git reset -q --hard HEAD
 command git clean -qfd
 command git switch -q --detach HEAD

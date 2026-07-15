@@ -21,7 +21,7 @@ pass() { pass_count=$((pass_count + 1)); printf 'PASS  %s\n' "$1"; }
 warn() { warn_count=$((warn_count + 1)); printf 'WARN  %s\n' "$1"; }
 fail() { fail_count=$((fail_count + 1)); printf 'FAIL  %s\n' "$1"; }
 
-printf 'Astreo / LUNI Ghostty 2.7.0 self-check\n'
+printf 'Astreo / LUNI Ghostty 2.7.1 self-check\n'
 printf 'Package: %s\n\n' "$root"
 
 # POSIX shell syntax for every installer/diagnostic script.
@@ -338,6 +338,7 @@ if "functions[_zsh_highlight]" not in zsh_text:
 
 # Fixed-dashboard structure and isolation invariants.
 dashboard_zsh = (root / "shell/luni-dashboard.zsh").read_text(encoding="utf-8")
+dashboard_refresh = (root / "shell/luni-dashboard-refresh.zsh").read_text(encoding="utf-8")
 dashboard_tmux = (root / "tmux/luni-dashboard.conf").read_text(encoding="utf-8")
 cleanup_text = (root / "shell/luni-session-cleanup.sh").read_text(encoding="utf-8")
 top_right_line = next((line for line in dashboard_tmux.splitlines() if line.startswith("set -g @luni_top_right ")), "")
@@ -348,7 +349,8 @@ for token in ("-L astreo-luni", "TERM_PROGRAM:-} == ghostty", "TMUX_PANE", "@lun
 for token in (
     "set -g status 4", "set -g status-position top", "status-format[0]",
     "status-format[1]", "status-format[2]", "status-format[3]",
-    "destroy-unattached on", "set-hook -gu client-detached", "@luni_config_version",
+    "destroy-unattached on", "set-hook -gu client-detached", "pane-focus-in",
+    "LUNI_DASHBOARD_REFRESH", "@luni_config_version",
     "@luni_epoch", "2440587.5", "#{T:@luni_epoch}",
     "@luni_context_full", "@luni_vcs_branch", "@luni_exit", "@luni_status", "@luni_signal",
     "● READY", "REVIEW EXIT #{@luni_exit}", "window_width", "window_panes",
@@ -359,6 +361,9 @@ for token in (
 ):
     if token not in dashboard_tmux:
         errors.append(f"tmux dashboard missing fixed-status token {token}")
+for token in ("status --porcelain=v2 --branch", "@luni_vcs_branch", "refresh-client -S"):
+    if token not in dashboard_refresh:
+        errors.append(f"focus refresh helper missing token {token}")
 if "colour10" not in dashboard_tmux or "colour14" not in dashboard_tmux:
     errors.append("tmux dashboard is not using theme-adaptive ANSI semantic colours")
 for token in (
@@ -442,6 +447,7 @@ for token in (
     "installed_ghostty_workflow", "LUNI // Export Session Log", "send-keys -X cancel",
     "Astreo / LUNI cwd guard", "/bin/pwd -P", "profile_body", "luni-session-cleanup.sh",
     "tmux -L astreo-luni source-file", "pruned detached legacy workcells",
+    "luni-dashboard-refresh.zsh", "LUNI_DASHBOARD_REFRESH",
 ):
     if token not in shell_install_text:
         errors.append(f"shell installer missing fixed-dashboard integration token {token}")
@@ -477,7 +483,9 @@ if [ "$static_only" -eq 0 ]; then
   fi
 
   if command -v zsh >/dev/null 2>&1; then
-    if zsh -n "$root/shell/luni-zsh.zsh" >/dev/null 2>&1 && zsh -n "$root/shell/luni-dashboard.zsh" >/dev/null 2>&1; then
+    if zsh -n "$root/shell/luni-zsh.zsh" >/dev/null 2>&1 \
+      && zsh -n "$root/shell/luni-dashboard.zsh" >/dev/null 2>&1 \
+      && zsh -n "$root/shell/luni-dashboard-refresh.zsh" >/dev/null 2>&1; then
       pass 'Zsh native syntax parse for syntax and fixed-dashboard layers'
     else
       fail 'Zsh native syntax parse'
@@ -552,6 +560,7 @@ if [ "$static_only" -eq 0 ]; then
       [ "$(tmux -L "$tmux_socket" show-options -gv status-position)" = "top" ]
       [ "$(tmux -L "$tmux_socket" show-options -gv destroy-unattached)" = "on" ]
       ! tmux -L "$tmux_socket" show-hooks -g client-detached 2>/dev/null | grep -Fq 'kill-session'
+      tmux -L "$tmux_socket" show-hooks -g pane-focus-in 2>/dev/null | grep -Fq 'LUNI_DASHBOARD_REFRESH'
 
       tmux -L "$tmux_socket" set-option -p -t check: @luni_context_full 'CONDA extraordinarily-long-research-environment · PY 3.14.6 · NODE 24.0.0 · RS 1.90.0'
       tmux -L "$tmux_socket" set-option -p -t check: @luni_context_short 'CONDA extraor… · PY 3.14.6'

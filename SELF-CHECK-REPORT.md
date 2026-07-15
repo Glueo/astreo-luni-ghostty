@@ -1,10 +1,14 @@
-# Astreo / LUNI Ghostty 2.7.0 自检报告
+# Astreo / LUNI Ghostty 2.7.1 自检报告
 
 **执行日期：** 2026-07-15
 **执行环境：** macOS、Python 3.9.6、Zsh 5.9、Starship 1.26.0、tmux 3.7b、Ghostty 1.3.1  
 **结果：** 9 passed、0 warnings、0 failed。
 
-## 2.7.0 重点验证
+## 2.7.1 重点验证
+
+- prompt 返回与 pane 重新获得焦点均会刷新 Git 证据；焦点路径覆盖其他 pane、编辑器和外部进程造成的仓库变化。
+- 焦点助手只更新 `@luni_vcs_branch`、`@luni_vcs_operation`、`@luni_vcs_state` 与 `@luni_signal` 四个 pane option，执行完成即退出，不保留 watcher。
+- 安装器会部署焦点助手、设置运行中 tmux server 的助手路径并重新 source 配置；诊断脚本检查助手可执行性、Zsh 语法与 hook 安装。
 
 - 固定状态舱使用 `status = 4`、`status-position = top` 与四项 `status-format[]`。
 - 第一行以 `╭/╮` 闭合，第二、三行以 `│/│` 闭合，第四行以 `╰/╯` 闭合。
@@ -29,6 +33,16 @@
 - dashboard 行为回归验证 17 个字段单次批量提交、无变化时零 tmux client、变化时一次 batch + 一次 refresh、失败后的完整重同步，以及分号/换行/格式字符/Unicode 值安全。
 - Git 原生仓库回归覆盖 mixed state、detached、unborn、linked worktree、ahead/behind、merge conflict、rebase/cherry-pick/revert/bisect，并保持仓库内每次 prompt 恰好两个 Git 命令。
 - 隔离 HOME 中验证 Shell/Ghostty 安装器：相同内容连续安装不增加备份，真实用户改动仍生成备份且被保留。
+
+## 性能与资源审计
+
+以下数据来自同一台 macOS 测试机上的隔离仓库和隔离 tmux socket，用于发现回归与持续增长，不作为跨机器性能承诺：
+
+- 250 次无变化 prompt 刷新总计 4.851 秒，平均 19.402 ms；状态未变化时不会启动 tmux client。
+- 250 次焦点刷新总计 5.83 秒，平均约 23.3 ms；刷新由事件触发，不进入每秒状态重绘路径。
+- tmux server RSS 在三批各 250 次焦点刷新中为 `3344 → 3632 → 3632 → 3632 KB`：首批建立内部结构后形成平台，后续 500 次没有继续增长。
+- 重复刷新后 LUNI pane option 数固定为 4，残留 `luni-dashboard-refresh.zsh` 进程数为 0。
+- 连续 10 次创建、附着并断开隔离 workcell，session/server 回收失败数为 0。
 
 ## 自动结果
 

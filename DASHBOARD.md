@@ -94,7 +94,9 @@ Ghostty 的 `Cmd/Ctrl + Shift + E` 继续用于普通非 tmux 模式。
 - `Ctrl+B` 后按 `r`：重载当前 LUNI dashboard；
 - `Ctrl+B` 后按 `[`：浏览历史。
 
-项目、Git 和命令数据只在 shell 返回 prompt 时更新；tmux 每秒重绘本地时钟，并用内建浮点格式换算六位 JD，不启动语言工具、外部日期命令或进程树扫描。
+这些操作针对 LUNI 隔离 tmux window 内的 pane。先按下并松开 `Ctrl+B`，再按第二个键；`|` 通常由 `Shift+\` 输入。也可直接执行 `tmux split-window -h` 或 `tmux split-window -v`。Ghostty 原生 split 会创建独立的顶层终端和 LUNI session，不会增加当前 window 的 `window_panes`，因此不会触发 `CELL n`。
+
+项目、Git 和命令数据会在 shell 返回 prompt 时更新；当 pane 重新获得终端焦点时，一个轻量助手会额外重算该 pane 的 Git 字段，以捕获其他 pane、编辑器或外部进程造成的仓库变化。该机制由焦点事件触发，不持续轮询 Git。tmux 每秒重绘本地时钟，并用内建浮点格式换算六位 JD，不启动语言工具、外部日期命令或进程树扫描。
 
 每次 prompt 最多执行两个 Git 查询，并把所有变化的 pane 字段合并为一个 tmux command queue；若 17 个字段都未变化，则不会启动 tmux client，也不会 refresh。正常变化只使用一次批量写入和一次 refresh；写入失败会使本地缓存失效并重试，避免状态舱与真实 pane 脱节。
 

@@ -1,10 +1,11 @@
-# Astreo / LUNI fixed dashboard bridge · 2.7.0
+# Astreo / LUNI fixed dashboard bridge · 2.7.1
 # Loaded by the managed ~/.zshrc block only when --fixed-dashboard is selected.
 
 [[ -o interactive ]] || return 0
 [[ ${LUNI_FIXED_DASHBOARD:-0} == 1 ]] || return 0
 
 typeset -g _LUNI_DASHBOARD_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/astreo-luni"
+typeset -gx LUNI_DASHBOARD_REFRESH="$_LUNI_DASHBOARD_HOME/luni-dashboard-refresh.zsh"
 typeset -g _LUNI_RUNTIME_CACHE_KEY=''
 typeset -g _LUNI_RUNTIME_CACHE_TOOLS=''
 typeset -g _LUNI_PROJECT_IS_GIT=0
